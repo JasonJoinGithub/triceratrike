@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三角兽 / TRI-3 复刻 · 程序版教练</title>
+<meta name="description" content="三角兽 / TRI-3 侧倾三轮电动滑板车复刻：程序化教练、38 页手册、BOM、3D 模型与图纸。个人 DIY 研究。">
+<style>
+  :root{--bg:#f6f3ec;--paper:#fffdf8;--ink:#17243c;--muted:#5c6778;--navy:#1f3864;--orange:#d95b0e;--line:#e6dfd1;--good:#1f6a4a;--warn:#8a2c22}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif;line-height:1.55}
+  a{color:var(--navy)}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 22px}
+  header{border-bottom:1px solid var(--line);background:rgba(246,243,236,.94);position:sticky;top:0;z-index:5;backdrop-filter:blur(8px)}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0}
+  .brand{font-weight:800;letter-spacing:.02em}
+  .brand small{display:block;color:var(--orange);font-size:11px;letter-spacing:.12em;font-weight:700}
+  nav{display:flex;flex-wrap:wrap;gap:8px;font-size:14px}
+  nav a{text-decoration:none;padding:8px 13px;border-radius:999px;color:var(--ink)}
+  nav a:hover{background:#fff;border:1px solid var(--line)}
+  .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:32px;align-items:center;padding:48px 0 36px}
+  .eyebrow{color:var(--orange);font-weight:800;letter-spacing:.12em;font-size:12px}
+  h1{font-size:clamp(36px,6vw,70px);line-height:1.04;margin:10px 0 18px;letter-spacing:-.03em}
+  .lead{font-size:18px;color:var(--muted);max-width:33em}
+  .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+  .btn{display:inline-block;border-radius:999px;padding:12px 20px;text-decoration:none;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--navy)}
+  .btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+  .hero-img{border-radius:22px;overflow:hidden;background:#111;box-shadow:0 18px 50px rgba(23,36,60,.14)}
+  .hero-img img{display:block;width:100%;height:auto}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:8px 0 34px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .card h3{margin:0 0 8px;font-size:16px}
+  .card p{margin:0;color:var(--muted);font-size:14px}
+  .card a{font-size:14px;font-weight:700;text-decoration:none}
+  .notice{background:#fff6ea;border:1px solid #f1cfab;border-radius:16px;padding:18px 20px;margin:8px 0 28px;color:#6e3d1c}
+  .notice b{color:#8a2c22}
+  footer{border-top:1px solid var(--line);margin-top:28px;padding:24px 0 38px;color:var(--muted);font-size:13px}
+  footer a{font-weight:600}
+  @media(max-width:820px){.hero{grid-template-columns:1fr;padding-top:28px}.hero-img{order:-1}.cards{grid-template-columns:1fr 1fr}}
+  @media(max-width:520px){.cards{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}nav a{padding:6px 10px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div class="brand">三角兽 / TRI-3<small>REPLICA BUILD PROJECT</small></div>
+    <nav>
+      <a href="交付/三角兽复刻教练.html">打开教练</a>
+      <a href="交付/三角兽复刻手册.pdf">手册 PDF</a>
+      <a href="交付/三角兽配件清单.xlsx">BOM</a>
+      <a href="https://github.com/JasonJoinGithub/tri-3-replica">GitHub</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">TRICERATOPS / SIDE-LEANING TRIKE</div>
+      <h1>三角兽<br>TRI-3 复刻</h1>
+      <p class="lead">把 4 个小红书链接拆成一套能一步步执行的任务：程序化教练、38 页手册、48 项 BOM、3D 模型与图纸。</p>
+      <div class="actions">
+        <a class="btn primary" href="交付/三角兽复刻教练.html">打开程序版教练 →</a>
+        <a class="btn" href="交付/先读我_交付说明.md">先读我</a>
+      </div>
+    </div>
+    <div class="hero-img"><img src="交付/三角兽_渲染_3比4前.png" alt="三角兽 / TRI-3 概念模型渲染"></div>
+  </section>
+
+  <div class="notice">
+    <b>先看边界：</b>这是个人 DIY 研究，不是原厂图纸，不是官方项目，也不是可上路的交通工具。只在封闭私有场地玩；不要从 3500W / 55km/h 开始；不要自己点焊锂电池。公开渠道没有原厂 CAD/尺寸图。</div>
+
+  <section class="cards">
+    <div class="card"><h3>程序版教练</h3><p>9 步向导、4 条路线、知识库、6 个计算器、核心 BOM、模型与安全。<br><a href="交付/三角兽复刻教练.html">打开 →</a></p></div>
+    <div class="card"><h3>手册 + BOM</h3><p>38 页复刻手册；13 个工作表的 BOM/预算/测量/测试记录。<br><a href="交付/三角兽复刻手册.pdf">手册 PDF →</a></p></div>
+    <div class="card"><h3>3D 与图纸</h3><p>Blender 分件模型、1:8 STL、尺寸示意、后悬挂与接线图。<br><a href="交付/三角兽_概念模型.blend">打开 .blend →</a></p></div>
+    <div class="card"><h3>187cm / 90kg</h3><p>程序“骑手”页按你的身高体重给出座高、轴距、弹簧和制动建议。<br><a href="交付/三角兽复刻教练.html">看骑手页 →</a></p></div>
+  </section>
+
+  <footer>
+    <p><b>非官方项目</b>：与 RidePropel / PROPELEV 无关联。品牌名和原厂参考图版权归各自权利人所有，详见 <a href="NOTICE.md">NOTICE</a>。</p>
+    <p>代码 MIT；文档、设计和 3D 模型 CC BY-NC-SA 4.0。第三方参考图片不在许可范围内。</p>
+    <p><a href="https://github.com/JasonJoinGithub/tri-3-replica">github.com/JasonJoinGithub/tri-3-replica</a></p>
+  </footer>
+</main>
+</body>
+</html>

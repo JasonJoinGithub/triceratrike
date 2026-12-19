@@ -1,14 +1,16 @@
-# 三角兽 / TRI-3 复刻
+# TriceraTrike
 
-> 侧倾三轮电动滑板车的**个人 DIY 研究、程序化教练、手册、BOM、3D 模型与图纸**。
+**三角兽 / TRI-3 复刻** · 侧倾三轮电动滑板车的个人 DIY 研究：程序化教练、手册、BOM、3D 模型与图纸。
+
+> 英文名 **TriceraTrike** = Triceratops（三角兽）+ Trike（三轮车）。
 > 不是原厂图纸，不是官方项目，不是可上路的交通工具。
 
 ![三角兽 / TRI-3 外观](交付/三角兽_渲染_3比4前.png)
 
 ## 在线打开
 
-- **程序版教练（GitHub Pages）**：<https://jasonjoingithub.github.io/tri-3-replica/>
-- **仓库地址**：<https://github.com/JasonJoinGithub/tri-3-replica>
+- **程序版教练（GitHub Pages）**：<https://jasonjoingithub.github.io/triceratrike/>
+- **仓库地址**：<https://github.com/JasonJoinGithub/triceratrike>
 
 如果 Pages 还没刷新，直接点仓库里的 [交付/三角兽复刻教练.html](交付/三角兽复刻教练.html)；本地双击也可以。
 

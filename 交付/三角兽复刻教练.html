@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三角兽复刻教练 · TRI-3 Build Coach</title>
+<style>
+:root{
+  --bg:#f6f3ee; --paper:#fffdf9; --ink:#1b1b1b; --muted:#6e6a63;
+  --line:#e4ddd2; --navy:#1f3864; --blue:#2e5496; --orange:#d95b0e;
+  --green:#1e7a45; --red:#b02a2a; --yellow:#fff2cc;
+  --shadow:0 10px 32px rgba(30,25,20,.07);
+  --radius:20px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+  line-height:1.65; -webkit-font-smoothing:antialiased;
+}
+button,input,select{font-family:inherit}
+.topbar{
+  position:sticky; top:0; z-index:40; display:flex; align-items:center; gap:14px;
+  padding:12px 26px; background:rgba(255,253,249,.92); backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line); flex-wrap:wrap;
+}
+.brand{font-weight:900; font-size:20px; color:var(--navy); letter-spacing:.3px; white-space:nowrap}
+.brand span{display:block; font-size:11px; color:var(--orange); letter-spacing:2px; font-weight:700}
+.nav{display:flex; gap:4px; flex-wrap:wrap}
+.nav button{border:0; background:transparent; color:var(--muted); padding:8px 12px; border-radius:999px; cursor:pointer; font-size:14px; white-space:nowrap}
+.nav button:hover{background:#efe9df}
+.nav button.active{background:var(--navy); color:#fff}
+.progress-chip{margin-left:auto; display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); white-space:nowrap}
+.progress-chip b{color:var(--navy); font-size:16px}
+.progress-chip .mini{width:80px; height:6px; background:#e7e0d5; border-radius:999px; overflow:hidden}
+.progress-chip .mini i{display:block; height:100%; width:0%; background:var(--orange)}
+main{max-width:1220px; margin:0 auto; padding:26px}
+.tab{display:none}
+.tab.active{display:block}
+h1,h2,h3{line-height:1.25; margin:0 0 10px}
+h1{font-size:34px; letter-spacing:-.5px}
+h2{font-size:24px; letter-spacing:-.2px}
+h3{font-size:18px}
+p{margin:8px 0}
+a{color:var(--blue)}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.tiny{font-size:12px}
+.hero{
+  position:relative; min-height:390px; border-radius:28px; overflow:hidden;
+  background:#111 center/cover no-repeat; color:#fff; display:flex; align-items:flex-end;
+  box-shadow:var(--shadow); margin-bottom:22px;
+}
+.hero:before{content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(8,10,18,.12),rgba(8,10,18,.82))}
+.hero-inner{position:relative; padding:34px; max-width:800px}
+.hero .eyebrow{font-size:12px; letter-spacing:2px; color:#ffb07a; font-weight:800}
+.hero h1{font-size:40px; margin:8px 0 6px}
+.hero p{color:#e9e5dd; font-size:16px; max-width:690px}
+.hero-actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:18px}
+.btn{
+  border:0; border-radius:999px; padding:11px 18px; font-weight:750; cursor:pointer;
+  background:var(--navy); color:#fff; font-size:14px; transition:transform .08s, opacity .15s;
+}
+.btn:hover{transform:translateY(-1px); opacity:.93}
+.btn.primary{background:var(--orange)}
+.btn.ghost{background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.35)}
+.btn.light{background:#fff; color:var(--navy); border:1px solid var(--line)}
+.btn.small{padding:8px 13px; font-size:13px}
+.btn.danger{background:var(--red)}
+.btn:disabled{opacity:.45; cursor:not-allowed; transform:none}
+.grid{display:grid; gap:16px}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{
+  background:var(--paper); border:1px solid var(--line); border-radius:var(--radius);
+  padding:20px; box-shadow:0 2px 0 rgba(0,0,0,.01);
+}
+.card.soft{background:#faf7f1; box-shadow:none}
+.card h3{margin-top:0}
+.kicker{font-size:11px; font-weight:800; letter-spacing:1.6px; color:var(--orange); text-transform:uppercase; margin-bottom:6px}
+.badge{display:inline-flex; align-items:center; border-radius:999px; padding:3px 9px; font-size:11.5px; font-weight:750; background:#ebe5db; color:#4d463d; white-space:nowrap}
+.badge.must{background:#fde2d8; color:#9e3a12}
+.badge.rec{background:#fff0c2; color:#8a5a00}
+.badge.opt{background:#ececec; color:#555}
+.badge.safe{background:#dff0e5; color:#1e6b3d}
+.badge.route{background:#e8eef8; color:#23477c}
+.badge.done{background:#dff0e5; color:#1e6b3d}
+.callout{border-left:5px solid var(--orange); background:#fff7ef; border-radius:0 16px 16px 0; padding:14px 18px; margin:14px 0}
+.callout.info{border-left-color:var(--blue); background:#f1f6fd}
+.callout.safe{border-left-color:var(--green); background:#f0f8f2}
+.callout.danger{border-left-color:var(--red); background:#fdf1f1}
+.callout b{display:block; margin-bottom:2px}
+.divider{height:1px; background:var(--line); margin:20px 0}
+.hero .btn.primary{box-shadow:0 8px 20px rgba(217,91,14,.35)}
+.home-grid{display:grid; grid-template-columns:1.2fr .8fr; gap:16px}
+.route-banner{
+  display:flex; align-items:center; gap:14px; justify-content:space-between; flex-wrap:wrap;
+  background:var(--navy); color:#fff; border-radius:18px; padding:14px 18px; margin:0 0 16px;
+}
+.route-banner b{font-size:17px}
+.route-banner div.small{color:#d8e2f3}
+.route-card{border-top:4px solid var(--navy)}
+.route-card.a{border-top-color:#2e7d32}
+.route-card.b{border-top-color:#2e5496}
+.route-card.c{border-top-color:#b02a2a}
+.route-card.d{border-top-color:#7a4bb3}
+.route-card h3{font-size:20px; margin-bottom:2px}
+.route-card .meta{display:flex; gap:8px; flex-wrap:wrap; margin:8px 0}
+.route-card ul{margin:8px 0 14px; padding-left:18px}
+.qgrid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px}
+.field label{display:block; font-size:12px; font-weight:800; color:var(--muted); margin-bottom:5px}
+.field select,.field input{
+  width:100%; border:1px solid var(--line); border-radius:12px; padding:10px 12px;
+  background:#fff; color:var(--ink); font-size:14px;
+}
+.field input:focus,.field select:focus{outline:2px solid rgba(46,84,150,.22); border-color:var(--blue)}
+.steps-layout{display:grid; grid-template-columns:360px minmax(0,1fr); gap:18px; align-items:start}
+.step-list{display:flex; flex-direction:column; gap:10px; position:sticky; top:86px}
+.step-card{
+  border:1px solid var(--line); background:var(--paper); border-radius:16px; padding:14px 16px; cursor:pointer;
+  display:flex; gap:12px; align-items:flex-start; transition:border-color .15s, box-shadow .15s;
+}
+.step-card:hover{border-color:#c9bfae; box-shadow:0 4px 16px rgba(0,0,0,.04)}
+.step-card.current{border-color:var(--orange); box-shadow:0 0 0 2px rgba(217,91,14,.12)}
+.step-card.done .num{background:var(--green); color:#fff}
+.step-card .num{
+  width:34px; height:34px; flex:0 0 34px; border-radius:50%; display:grid; place-items:center;
+  background:#ebe4d8; color:var(--navy); font-weight:900; font-size:14px;
+}
+.step-card .meta{font-size:12px; color:var(--muted)}
+.step-card .title{font-weight:800; font-size:15px; margin-top:2px}
+.step-detail{border:1px solid var(--line); background:var(--paper); border-radius:22px; padding:24px; box-shadow:var(--shadow)}
+.step-detail .top{display:flex; justify-content:space-between; gap:12px; align-items:flex-start; flex-wrap:wrap}
+.step-detail .goal{background:#f3f6fb; border-radius:14px; padding:12px 14px; margin:12px 0}
+.step-detail .tasks{display:grid; gap:8px; margin:8px 0}
+.task{display:flex; gap:10px; align-items:flex-start; font-size:14px}
+.task .dot{width:8px; height:8px; border-radius:50%; background:var(--orange); margin-top:8px; flex:0 0 8px}
+.checkline{display:flex; gap:10px; align-items:flex-start; padding:9px 10px; border:1px solid var(--line); border-radius:12px; background:#fff; margin:6px 0; cursor:pointer; font-size:14px}
+.checkline:hover{background:#fbf8f2}
+.checkline input{margin-top:4px; accent-color:var(--green); width:17px; height:17px}
+.checkline.done{background:#f2faf4; border-color:#bcdcc6}
+.route-note{background:#f5f1e9; border-radius:14px; padding:12px 14px; margin:12px 0; font-size:14px}
+.route-note b{color:var(--navy)}
+.step-links{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+.link-pill{display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); background:#fff; border-radius:999px; padding:7px 11px; font-size:12.5px; color:var(--blue); text-decoration:none}
+.link-pill:hover{background:#f4f7fc}
+.knowledge-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px}
+.kcard{border:1px solid var(--line); background:var(--paper); border-radius:16px; padding:16px; cursor:pointer; transition:transform .1s, box-shadow .15s}
+.kcard:hover{transform:translateY(-2px); box-shadow:var(--shadow)}
+.kcard h3{font-size:16px; margin-bottom:4px}
+.kcard .one{font-size:13px; color:var(--muted)}
+.kcard .tagline{margin-top:8px; font-size:12px; color:var(--orange); font-weight:750}
+.searchbar{display:flex; gap:10px; margin:0 0 16px; flex-wrap:wrap}
+.searchbar input{flex:1; min-width:220px; border:1px solid var(--line); border-radius:999px; padding:11px 16px; background:#fff; font-size:14px}
+.calc-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px}
+.calc-card h3{font-size:18px}
+.calc-fields{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:10px 0}
+.calc-fields .field label{font-size:11px}
+.calc-fields .field input{font-size:14px}
+.calc-result{background:#f4f8f4; border:1px solid #cfe3d4; border-radius:14px; padding:12px 14px; margin-top:10px; font-size:14px; min-height:52px}
+.calc-result b{color:var(--green)}
+.calc-note{font-size:12px; color:var(--muted); margin-top:6px}
+.table-wrap{overflow:auto; border:1px solid var(--line); border-radius:16px; background:#fff}
+table{border-collapse:collapse; width:100%; font-size:13px}
+th,td{padding:11px 12px; text-align:left; border-bottom:1px solid #eee7db; vertical-align:top}
+th{background:var(--navy); color:#fff; position:sticky; top:0; z-index:2; font-size:12px; letter-spacing:.2px}
+tr:last-child td{border-bottom:0}
+tr:nth-child(even) td{background:#fbf9f4}
+td.price{white-space:nowrap; color:var(--navy); font-weight:750}
+td .badge{margin:2px 0}
+.bom-filters{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px}
+.bom-filters select{border:1px solid var(--line); border-radius:999px; padding:9px 14px; background:#fff}
+.model-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px}
+.figure{border:1px solid var(--line); background:var(--paper); border-radius:16px; overflow:hidden}
+.figure img{width:100%; display:block; background:#0d0d0d}
+.figure .cap{padding:10px 12px; font-size:12.5px; color:var(--muted)}
+.figure .cap b{color:var(--ink)}
+.safety-list{display:grid; gap:8px}
+.safety-item{display:flex; gap:10px; align-items:flex-start; background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 12px}
+.safety-item input{width:18px; height:18px; margin-top:4px; accent-color:var(--green)}
+.footer{max-width:1220px; margin:20px auto 40px; padding:0 26px; color:var(--muted); font-size:12px}
+.modal{position:fixed; inset:0; background:rgba(15,15,15,.62); z-index:100; display:grid; place-items:center; padding:18px}
+.modal.hidden{display:none}
+.modal-card{background:#fffdf9; border-radius:22px; max-width:720px; width:100%; max-height:88vh; overflow:auto; padding:24px; box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.modal-card h2{font-size:24px; margin-bottom:6px}
+.modal-close{float:right; border:0; background:#efe9df; border-radius:50%; width:34px; height:34px; font-size:18px; cursor:pointer}
+.modal-card .block{margin:12px 0}
+.modal-card .label{font-size:11px; font-weight:900; letter-spacing:1.2px; color:var(--orange); margin-bottom:2px}
+.modal-card p{font-size:14px}
+.hide{display:none!important}
+.toast{position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(20px); background:#1b1b1b; color:#fff; padding:10px 16px; border-radius:999px; font-size:13px; opacity:0; transition:.2s; z-index:200; pointer-events:none}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+@media(max-width:1000px){
+  .home-grid{grid-template-columns:1fr}
+  .steps-layout{grid-template-columns:1fr}
+  .step-list{position:static; flex-direction:row; overflow:auto; padding-bottom:4px}
+  .step-card{min-width:230px}
+  .grid.three,.knowledge-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:720px){
+  .topbar{padding:10px 14px}
+  .nav{order:3; width:100%; overflow:auto; padding-bottom:2px; flex-wrap:nowrap}
+  .progress-chip{margin-left:auto}
+  main{padding:14px}
+  h1{font-size:28px}
+  .hero{min-height:320px}
+  .hero-inner{padding:22px}
+  .hero h1{font-size:30px}
+  .grid.two,.grid.three,.grid.four,.knowledge-grid,.calc-grid,.model-grid,.qgrid{grid-template-columns:1fr}
+  .step-detail{padding:18px}
+  .calc-fields{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">TRI-3<span>复刻教练</span></div>
+  <nav class="nav" id="nav">
+    <button data-tab="home" class="active" onclick="showTab('home')">首页</button>
+    <button data-tab="routes" onclick="showTab('routes')">路线</button>
+    <button data-tab="steps" onclick="showTab('steps')">步骤</button>
+    <button data-tab="rider" onclick="showTab('rider')">骑手</button>
+    <button data-tab="knowledge" onclick="showTab('knowledge')">知识</button>
+    <button data-tab="calculators" onclick="showTab('calculators')">计算</button>
+    <button data-tab="bom" onclick="showTab('bom')">配件</button>
+    <button data-tab="model" onclick="showTab('model')">模型</button>
+    <button data-tab="safety" onclick="showTab('safety')">安全</button>
+  </nav>
+  <div class="progress-chip" title="根据步骤验收项计算">
+    <span>进度</span><b id="progressNum">0%</b>
+    <span class="mini"><i id="progressBar"></i></span>
+  </div>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section class="tab active" id="tab-home">
+    <div class="hero" style="background-image:url('三角兽_渲染_3比4前.png')">
+      <div class="hero-inner">
+        <div class="eyebrow">TRICERATOPS / SIDE-LEANING TRIKE</div>
+        <h1>先别急着买零件。</h1>
+        <p>这不是“照着图纸装”的套件。它是一个需要工程化的目标：1 个前轮、2 个后轮、低坐、能侧倾、后轮独立悬挂。原厂没公开 CAD；我们用“事实 / 推导 / 假设”把它拆成一步步可执行的任务。</p>
+        <div class="hero-actions">
+          <button class="btn primary" onclick="showTab('routes')">我该怎么选路线</button>
+          <button class="btn ghost" onclick="showTab('steps')">从第 0 步开始</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-grid">
+      <div class="card">
+        <div class="kicker">今天的一步</div>
+        <h2 id="todayTitle">先选路线</h2>
+        <p id="todayText" class="muted">回答 4 个小问题，或者直接选一条路线。程序会根据路线调整每一步的提示。</p>
+        <div class="hero-actions">
+          <button class="btn" onclick="showTab('steps')">打开步骤</button>
+          <button class="btn light" onclick="showTab('routes')">看四条路线</button>
+        </div>
+      </div>
+      <div class="card soft">
+        <div class="kicker">你现在</div>
+        <h3 id="currentRouteName">还没选路线</h3>
+        <p class="small muted" id="currentRouteText">默认建议：先做 A 验证车；如果你不想焊、又有航模电控经验，再做 D 免焊/VESC。</p>
+        <div class="divider"></div>
+        <div class="small"><span class="badge">安全边界</span> 仅限封闭私有场地；不是道路交通工具。</div>
+      </div>
+    </div>
+
+    <div class="grid four" style="margin-top:18px">
+      <div class="card"><div class="kicker">A</div><h3>先骑起来</h3><p class="small muted">二手四轮滑板后桥 + 单前轮；25–30km/h。</p><button class="btn small light" onclick="selectRoute('A')">选 A</button></div>
+      <div class="card"><div class="kicker">B</div><h3>接近原版</h3><p class="small muted">焊接 6061 主梁 + 双 A 臂 / 纵轴 pivot；35–45km/h。</p><button class="btn small light" onclick="selectRoute('B')">选 B</button></div>
+      <div class="card"><div class="kicker">C</div><h3>性能复刻</h3><p class="small muted">55km/h / 26°；专业加工、检测、测试。</p><button class="btn small light" onclick="selectRoute('C')">选 C</button></div>
+      <div class="card"><div class="kicker">D</div><h3>免焊 / VESC</h3><p class="small muted">4080 铝型材 + 6374/VESC；有航模电控经验更合适。</p><button class="btn small light" onclick="selectRoute('D')">选 D</button></div>
+    </div>
+
+    <div class="callout info" style="margin-top:18px">
+      <b>对 Google 那条方案，我的判断</b>
+      值得吸收：免焊铝型材、纵轴 pivot + 平行四边形、6374/VESC 双驱、差速/扭矩矢量、回正阻尼、先做运动学仿真。需要纠正：<b>“双液压前叉”不是“双肩前叉”</b>；6374+齿轮箱是可选支路，不一定等于原车；后轮更像 10×3.0，不是 8–9 寸；14S4P 50S 是 1008Wh，不是 1100–1400Wh；100V VESC 对 14S 是余量，不是必须。详见“路线”页的评估卡。
+    </div>
+  </section>
+
+  <!-- ROUTES -->
+  <section class="tab" id="tab-routes">
+    <div class="card" style="margin-bottom:16px">
+      <div class="kicker">30 秒自测</div>
+      <h2>我该走哪条路？</h2>
+      <p class="muted">这不会替你决定，只是把“工具/经验/预算/目标”翻译成建议。你随时可以改。</p>
+      <div class="qgrid">
+        <div class="field">
+          <label>你有焊接/CNC/加工资源吗？</label>
+          <select id="qWeld">
+            <option value="no">没有，也不想焊</option>
+            <option value="outsource">没有，但可以外协</option>
+            <option value="yes">有焊机/加工设备</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>你有航模/电调/锂电池经验吗？</label>
+          <select id="qRc">
+            <option value="no">没有，第一次做电动车</option>
+            <option value="yes">有，懂无刷/电调/锂电</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>预算大概多少？</label>
+          <select id="qBudget">
+            <option value="low">低：先花几千块试试</option>
+            <option value="mid">中：1–2 万</option>
+            <option value="high">高：2 万以上</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>你最想先做到什么？</label>
+          <select id="qGoal">
+            <option value="ride">先骑起来</option>
+            <option value="close">尽量接近原版外观/坐姿</option>
+            <option value="performance">冲 55km/h / 26°</option>
+            <option value="noweld">完全不想焊</option>
+          </select>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button class="btn primary" onclick="recommendRoute()">给我推荐</button>
+        <button class="btn light" onclick="clearRecommendation()">清空结果</button>
+      </div>
+      <div id="recommendResult" style="margin-top:14px"></div>
+    </div>
+
+    <div id="routeCards" class="grid two"></div>
+
+    <div class="card soft" style="margin-top:16px">
+      <div class="kicker">第二意见</div>
+      <h3>Google 那条方案：我采用什么、纠正什么</h3>
+      <div class="grid two">
+        <div>
+          <p><span class="badge safe">值得吸收</span></p>
+          <ul class="small">
+            <li><b>免焊铝型材</b>：4080 主梁 + 4040 座椅/脚踏 + 角码/加强板；没有焊机也能做。</li>
+            <li><b>纵轴 pivot + 平行四边形</b>：主车架绕纵轴侧倾，后桥连杆变形，后轮保持近垂直；比单纯“双 A 臂”更容易解释 26°。</li>
+            <li><b>VESC / 6374 双驱</b>：如果你有航模电控经验，独立双通道可以自然差速、支持回馈制动；这是一条性能支路。</li>
+            <li><b>回正阻尼 / 运动学仿真</b>：pivot 不能自由晃；先算干涉、轮距变化、外倾，再下料。</li>
+          </ul>
+        </div>
+        <div>
+          <p><span class="badge must">需要纠正</span></p>
+          <ul class="small">
+            <li><b>“双液压”不是“双肩”</b>：原车视频更像单肩 20 寸胖胎叉；双肩 DH 叉是升级，不是原版。</li>
+            <li><b>6374 + 齿轮箱是可选支路</b>：原车“双电机齿轮箱”可能是轮毂齿轮电机，也可能是 6374 + 外置齿轮箱；没有拆解图，不能定论。</li>
+            <li><b>后轮更像 10×3.0</b>，不是 8–9 寸；但 8–9 寸也可能，买实物量。</li>
+            <li><b>14S4P 50S = 1008Wh</b>，不是 1100–1400Wh；14S5P 50S 才是 1260Wh。</li>
+            <li><b>100V VESC 对 14S 是余量</b>，不是必须；60V 级已经接近 58.8V 上限，100V 更稳但更贵/更大。</li>
+            <li><b>35–45kg 可能偏轻</b>；本手册估 45–55kg，装完称重。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout info" style="margin-bottom:0">
+        <b>我的建议</b>
+        先用 A 把“能骑、能刹、能停”做出来；如果你确实有航模电控经验、又不想焊，就走 D：4080 铝型材 + 纵轴 pivot/平行四边形 + 轮毂电机或 6374/VESC。不要把 A 的简单电控和 D 的 6374/VESC 混着买。
+      </div>
+    </div>
+  </section>
+
+  <!-- STEPS -->
+  <section class="tab" id="tab-steps">
+    <div class="route-banner" id="stepRouteBanner"></div>
+    <div class="steps-layout">
+      <div class="step-list" id="stepList"></div>
+      <div class="step-detail" id="stepDetail"></div>
+    </div>
+  </section>
+
+  <!-- RIDER -->
+  <section class="tab" id="tab-rider">
+    <div class="card">
+      <div class="kicker">骑手档案</div>
+      <h2>按你的身高/体重调车</h2>
+      <p class="muted">你给的是 <b>187cm / 90kg</b>。本页按这个尺寸给建议；改数字后重新算。所有数值是估算，最后要用纸板/1:8 模型/实车确认。</p>
+      <div class="qgrid">
+        <div class="field"><label>身高 cm</label><input id="rHeight" type="number" value="187"></div>
+        <div class="field"><label>体重 kg</label><input id="rWeight" type="number" value="90"></div>
+        <div class="field"><label>腿长/内缝 cm（可选）</label><input id="rInseam" type="number" placeholder="默认 0.45 × 身高"></div>
+        <div class="field"><label>坐姿偏好</label>
+          <select id="rStyle">
+            <option value="low">低坐/chopper（原车风格）</option>
+            <option value="mid">中等</option>
+            <option value="upright">更直立/舒适</option>
+          </select>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button class="btn primary" onclick="calcRider()">给我调车建议</button>
+        <button class="btn light" onclick="useRiderForSpring()">把总重填进弹簧计算器</button>
+      </div>
+      <div id="riderResult" style="margin-top:14px"></div>
+      <div class="calc-note">身高/体重只决定“坐姿/载荷”的起点；真正的坐姿要用纸板或实车试。原车座高约 550mm，对 187cm 可能偏紧。</div>
+    </div>
+    <div class="card soft" style="margin-top:16px">
+      <h3>187cm / 90kg 的关键提醒</h3>
+      <ul class="small">
+        <li><b>座高 550mm 可能不够</b>：建议先试 580–630mm；再高会抬高重心，压弯要更小心。</li>
+        <li><b>座到脚踏距离</b>：按身高粗算 730–800mm；原概念约 570mm，可能太蜷。优先前移脚踏/加长轴距，而不是只抬高座。</li>
+        <li><b>轴距</b>：可能要从 1150mm 加到 1200–1300mm；但轴距变长会改变转向/压弯手感，要重新试。</li>
+        <li><b>总重</b>：90kg 人 + 约 50kg 车 = 140kg；后轴 65% 约 91kg，每轮约 45.5kg；弹簧仍可从 200–250 lb/in 起步。</li>
+        <li><b>制动</b>：140kg 在 55km/h 动能约 16.3kJ；建议 203mm 前碟 + 后机械刹/电子刹，别只靠 regen。</li>
+        <li><b>车架/座椅</b>：不要用薄管/塑料座椅；头管/前叉/后悬挂按 140kg 总重校核。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- KNOWLEDGE -->
+  <section class="tab" id="tab-knowledge">
+    <div class="searchbar">
+      <input id="kSearch" type="search" placeholder="搜：侧倾、pivot、VESC、14S5P、拖曳距、下沉量..." oninput="renderKnowledge()">
+      <button class="btn light" onclick="document.getElementById('kSearch').value='';renderKnowledge()">清空</button>
+    </div>
+    <div id="knowledgeGrid" class="knowledge-grid"></div>
+    <div class="callout info">
+      <b>不懂的词，直接点卡片</b>
+      每张卡都有“一句话 / 类比 / 在这台车上 / 怎么检查”。步骤里的“我不懂”也是打开这里的卡片。
+    </div>
+  </section>
+
+  <!-- CALCULATORS -->
+  <section class="tab" id="tab-calculators">
+    <p class="muted">下面都是“估算器”，不是设计软件。它们帮你判断量级，不能替代运动学/强度/热测试。</p>
+    <div class="calc-grid">
+      <div class="card calc-card">
+        <h3>电池：14S5P 到底多少 Wh？</h3>
+        <div class="calc-fields">
+          <div class="field"><label>串数 S</label><input id="batS" type="number" value="14"></div>
+          <div class="field"><label>并数 P</label><input id="batP" type="number" value="5"></div>
+          <div class="field"><label>单节容量 Ah</label><input id="batAh" type="number" value="5" step="0.1"></div>
+          <div class="field"><label>单节标称 V</label><input id="batV" type="number" value="3.6" step="0.1"></div>
+        </div>
+        <button class="btn" onclick="calcBattery()">计算</button>
+        <div class="calc-result" id="batResult">默认 14S5P 50S → 1260Wh。</div>
+        <div class="calc-note">按 3.6V 标称；满电 4.2V/串。P45B 5P 是 1134Wh；14S4P 50S 是 1008Wh。</div>
+      </div>
+
+      <div class="card calc-card">
+        <h3>速度：55km/h 需要多少转速？</h3>
+        <div class="calc-fields">
+          <div class="field"><label>轮径 mm</label><input id="speedD" type="number" value="254"></div>
+          <div class="field"><label>电机 rpm</label><input id="speedRpm" type="number" value="5745"></div>
+          <div class="field"><label>减速比（电机:轮）</label><input id="speedGear" type="number" value="5" step="0.1"></div>
+        </div>
+        <button class="btn" onclick="calcSpeed()">计算</button>
+        <div class="calc-result" id="speedResult"></div>
+        <div class="calc-note">10 寸轮在 55km/h 时轮速约 1149rpm；减速比 5:1 时电机约 5745rpm。</div>
+      </div>
+
+      <div class="card calc-card">
+        <h3>侧倾：26° 需要多少行程？</h3>
+        <div class="calc-fields">
+          <div class="field"><label>后轮距 mm</label><input id="leanTrack" type="number" value="640"></div>
+          <div class="field"><label>侧倾角 °</label><input id="leanAngle" type="number" value="26" step="0.5"></div>
+        </div>
+        <button class="btn" onclick="calcLean()">计算</button>
+        <div class="calc-result" id="leanResult"></div>
+        <div class="calc-note">每侧行程 ≈ 轮距 × sin(θ) ÷ 2。先限 20°，再逐步加。</div>
+      </div>
+
+      <div class="card calc-card">
+        <h3>前叉几何：拖曳距多少？</h3>
+        <div class="calc-fields">
+          <div class="field"><label>前轮半径 mm</label><input id="trailR" type="number" value="286"></div>
+          <div class="field"><label>头管角 °</label><input id="trailA" type="number" value="68" step="0.5"></div>
+          <div class="field"><label>叉偏移 mm</label><input id="trailO" type="number" value="45"></div>
+        </div>
+        <button class="btn" onclick="calcTrail()">计算</button>
+        <div class="calc-result" id="trailResult"></div>
+        <div class="calc-note">太小会抖，太大转向重。20×4.0 + 68° + 45mm ≈ 67mm。</div>
+      </div>
+
+      <div class="card calc-card">
+        <h3>后悬挂：弹簧大概多少？</h3>
+        <div class="calc-fields">
+          <div class="field"><label>车+人总重 kg（90+50≈140）</label><input id="springW" type="number" value="140"></div>
+          <div class="field"><label>后轴载荷 %</label><input id="springBias" type="number" value="65"></div>
+          <div class="field"><label>目标下沉量 mm</label><input id="springSag" type="number" value="30"></div>
+          <div class="field"><label>运动比（轮/弹簧）</label><input id="springMR" type="number" value="0.65" step="0.01"></div>
+        </div>
+        <button class="btn" onclick="calcSpring()">计算</button>
+        <div class="calc-result" id="springResult"></div>
+        <div class="calc-note">起点值；以 25–30% 下沉量、满载不触底为准，必须实测调校。</div>
+      </div>
+
+      <div class="card calc-card">
+        <h3>电流：3500W 要多少 A？</h3>
+        <div class="calc-fields">
+          <div class="field"><label>功率 W</label><input id="curP" type="number" value="3500"></div>
+          <div class="field"><label>电压 V</label><input id="curV" type="number" value="50.4"></div>
+        </div>
+        <button class="btn" onclick="calcCurrent()">计算</button>
+        <div class="calc-result" id="curResult"></div>
+        <div class="calc-note">按连续电流选保险/线径；短时峰值还要看控制器/电池 BMS。</div>
+      </div>
+    </div>
+    <div class="callout info">
+      <b>为什么是“估算”</b>
+      这些公式能帮你发现量级错误（例如 14S4P 不可能有 1260Wh、26° 不可能是 30mm 行程）。真正的硬点、强度、热、制动，仍然要 CAD/测试。
+    </div>
+  </section>
+
+  <!-- BOM -->
+  <section class="tab" id="tab-bom">
+    <div class="bom-filters">
+      <input id="bomSearch" type="search" placeholder="搜配件：电池、6374、VESC、前叉..." oninput="renderBom()" style="flex:1;min-width:240px;border:1px solid var(--line);border-radius:999px;padding:10px 15px">
+      <select id="bomRoute" onchange="renderBom()">
+        <option value="all">全部路线</option>
+        <option value="A">A 验证车</option>
+        <option value="B">B 接近原版</option>
+        <option value="C">C 性能复刻</option>
+        <option value="D">D 免焊/VESC</option>
+      </select>
+    </div>
+    <div id="bomTable" class="table-wrap"></div>
+    <p class="small muted" style="margin-top:12px">这是“核心件”速查。完整 48 项 BOM、价格区间、状态/优先级/渠道、二手检查、测量/测试记录，在 <a href="三角兽配件清单.xlsx" target="_blank">三角兽配件清单.xlsx</a>。价格是 2026-12 参考，不含运费/返工。</p>
+  </section>
+
+  <!-- MODEL -->
+  <section class="tab" id="tab-model">
+    <div class="callout danger">
+      <b>先看这句</b>
+      当前 3D 模型已按你给的量产侧视修改：去掉前大盒、加三角头管支架/折叠铰链、长鞍座、黑色主梁、PROPELEV 字样。它仍是外观/比例概念，不是结构验证；后悬挂更像双 A 臂外观，26° 更值得优先验证“纵轴 pivot + 平行四边形 + 双斜置避震”。模型上的 PROPELEV 字样仅作外观对照；本项目内部代号 TRI-3。
+    </div>
+    <div class="grid two" style="margin-bottom:16px">
+      <div class="card"><h3>本手册交付</h3><p class="small muted">Blender 分件模型、1:8 STL、尺寸图、悬挂图、接线图。</p>
+      <div class="step-links">
+        <a class="link-pill" href="三角兽_概念模型.blend">打开 .blend</a>
+        <a class="link-pill" href="三角兽_1比8_展示模型.stl">下载 1:8 STL</a>
+        <a class="link-pill" href="三角兽复刻手册.pdf" target="_blank">打开手册 PDF</a>
+        <a class="link-pill" href="三角兽配件清单.xlsx" target="_blank">打开 BOM</a>
+      </div></div>
+      <div class="card"><h3>模型怎么用</h3><p class="small muted">在 Blender 里隐藏/显示集合（FrontWheel、Frame、Seat、RearSusp_L/R...），看零件关系。1:8 STL 只做展示，不能放大当车架。</p></div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="kicker">目标外观</div>
+      <div class="grid two" style="align-items:center">
+        <figure class="figure" style="margin:0">
+          <img src="原厂参考_量产侧视.jpg" alt="原厂量产侧视" loading="lazy" onclick="openImage('原厂参考_量产侧视.jpg','原厂量产侧视（目标）')">
+          <figcaption class="cap"><b>原厂量产侧视</b>：你给的图；仅作研究对比。</figcaption>
+        </figure>
+        <div>
+          <h3>已按这张图改了</h3>
+          <ul class="small">
+            <li><b>去掉前大盒</b>：改成三角头管支架 + 折叠铰链；</li>
+            <li><b>黑色主梁</b>：去掉橙色装饰线，保留 PROPELEV 字样；</li>
+            <li><b>长鞍座</b>：后部高唇、前部低鼻，更接近原图；</li>
+            <li><b>前脸</b>：单肩胖胎叉、白色轮圈、碟刹；</li>
+            <li><b>后部</b>：10 寸小轮 + 后悬挂 + 防翻尾轮。</li>
+          </ul>
+          <p class="small muted">后悬挂仍是“双 A 臂外观”；26° 的 pivot/平行四边形见下方示意图。模型只做外观/比例对照，不能直接放大当车架。</p>
+        </div>
+      </div>
+    </div>
+    <div class="model-grid">
+      <figure class="figure"><img src="三角兽_渲染_3比4前.png" alt="3/4 前视" loading="lazy" onclick="openImage('三角兽_渲染_3比4前.png','概念模型 3/4 前视')"><figcaption class="cap"><b>3/4 前视</b>：前胖胎、主梁、座椅、后双轮。</figcaption></figure>
+      <figure class="figure"><img src="三角兽_渲染_侧视.png" alt="侧视" loading="lazy" onclick="openImage('三角兽_渲染_侧视.png','概念模型侧视')"><figcaption class="cap"><b>侧视</b>：轴距 1150、座高约 550。</figcaption></figure>
+      <figure class="figure"><img src="三角兽_尺寸示意_侧视.png" alt="侧视尺寸图" loading="lazy" onclick="openImage('三角兽_尺寸示意_侧视.png','侧视尺寸图')"><figcaption class="cap"><b>侧视尺寸</b>：概念尺寸，单位 mm。</figcaption></figure>
+      <figure class="figure"><img src="三角兽_尺寸示意_后视.png" alt="后视尺寸图" loading="lazy" onclick="openImage('三角兽_尺寸示意_后视.png','后视尺寸图')"><figcaption class="cap"><b>后视尺寸</b>：轮距 640、整宽约 720。</figcaption></figure>
+      <figure class="figure"><img src="三角兽_后悬挂示意.png" alt="双A臂示意" loading="lazy" onclick="openImage('三角兽_后悬挂示意.png','双A臂示意')"><figcaption class="cap"><b>双 A 臂</b>：一种实现方式。</figcaption></figure>
+      <figure class="figure"><img src="三角兽_后悬挂_纵轴平行四边形.png" alt="纵轴平行四边形示意" loading="lazy" onclick="openImage('三角兽_后悬挂_纵轴平行四边形.png','纵轴 pivot + 平行四边形')"><figcaption class="cap"><b>纵轴 pivot + 平行四边形</b>：更值得为 26° 验证的候选机构。</figcaption></figure>
+      <figure class="figure"><img src="三角兽_接线示意.png" alt="接线示意" loading="lazy" onclick="openImage('三角兽_接线示意.png','接线示意')"><figcaption class="cap"><b>接线框图</b>：48V/双电机；具体线序以实物为准。</figcaption></figure>
+      <figure class="figure"><img src="三角兽_渲染_后3比4.png" alt="后3/4" loading="lazy" onclick="openImage('三角兽_渲染_后3比4.png','概念模型后 3/4')"><figcaption class="cap"><b>后 3/4</b>：双 A 臂 + 白色弹簧 + 尾轮。</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- SAFETY -->
+  <section class="tab" id="tab-safety">
+    <div class="callout danger">
+      <b>这不是道路交通工具</b>
+      品牌自己说“这是大玩具，不是交通工具”“上不了牌也上不了路”。只在封闭私有场地使用；不要在公共道路、非机动车道、人行道骑行。
+    </div>
+    <div class="grid two">
+      <div class="card">
+        <h3>开始前确认</h3>
+        <div class="safety-list" id="safetyList"></div>
+        <p class="small muted" style="margin-top:10px">勾选只保存在你的浏览器本地，不会上传。</p>
+      </div>
+      <div class="card">
+        <h3>最容易被忽略的 8 件事</h3>
+        <ul class="small">
+          <li><b>刹车断电</b>：没有它，刹车时控制器还在输出。</li>
+          <li><b>主保险/急停</b>：装在电池正极出口，靠近电池。</li>
+          <li><b>电池</b>：优先新成品包；不要二手不明电池；不要自己点焊。</li>
+          <li><b>前叉/头管</b>：55km/h 不要用普通自行车叉；头管要专业焊接/双剪切。</li>
+          <li><b>折叠头管</b>：不要自制折叠锁跑高速；用 4×M8 + 安全销。</li>
+          <li><b>后悬挂</b>：pivot 要有回正阻尼/限位；否则停车会倒向一侧。</li>
+          <li><b>限位</b>：首台先限 20°，不要因为品牌写 26° 就拆。</li>
+          <li><b>第二人检查</b>：你看不到自己忽略的问题。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout safe">
+      <b>头盔/护具/场地</b>
+      全盔或至少 3C/DOT 头盔、护膝、护肘、手套；封闭、平整、无机动车/行人的场地；不要在夜间/雨天/湿滑地面试车。
+    </div>
+    <div class="hero-actions">
+      <button class="btn light" onclick="resetProgress()">重置所有进度</button>
+    </div>
+  </section>
+</main>
+
+<div class="modal hidden" id="modal" onclick="if(event.target===this) closeModal()">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<div class="footer">
+  三角兽复刻教练 · 个人 DIY 研究 · 不是原厂图纸/套件 · 仅限封闭私有场地 · 建议从 A 或 D1 开始。
+</div>
+
+<script>
+/* ============================================================
+   DATA
+   ============================================================ */
+const ROUTES = {
+  A: {
+    key:"A", name:"A 验证车", short:"先骑起来", color:"a",
+    goal:"25–30 km/h", power:"2×500–1000W；48V 15–20Ah",
+    frame:"二手四轮滑板后桥 + 单前轮前叉", budget:"¥4,500–14,000",
+    difficulty:"★★", time:"4–6 个周末",
+    who:"第一次做车、预算有限、愿意接受二手件",
+    summary:"用一台带后轮独立悬挂的二手四轮电动滑板做“后桥捐赠者”，拆掉前桥，加单前轮前叉和座椅。最快让你骑起来、学会刹车/电控/坐姿。",
+    first:"先买卡尺、打印 1:8 模型、切 1:1 纸板；不要先买 3500W 套件。"
+  },
+  B: {
+    key:"B", name:"B 接近原版", short:"外观/坐姿/悬挂接近", color:"b",
+    goal:"35–45 km/h", power:"2×1500W；14S5P 50S 1260Wh",
+    frame:"6061-T6 主梁 + 双 A 臂或纵轴 pivot", budget:"¥13,000–28,000",
+    difficulty:"★★★★", time:"2–4 个月",
+    who:"有焊接/加工资源、愿意迭代 2–4 个月",
+    summary:"自制裁切/焊接主梁，后悬挂做双 A 臂或纵轴 pivot + 平行四边形；外观和坐姿可以接近原厂渲染。",
+    first:"先找焊工/加工店；先做 1:8 模型和纸板；不要同时改动力和车架。"
+  },
+  C: {
+    key:"C", name:"C 性能复刻", short:"55 km/h / 26° 目标", color:"c",
+    goal:"55 km/h / 26°", power:"2×1750W 或 6374+VESC；14S5P",
+    frame:"专业焊接/CNC + 长行程后悬挂", budget:"¥25,000–40,000+",
+    difficulty:"★★★★★", time:"6–12 个月",
+    who:"有工程/加工/测试资源，不建议第一台",
+    summary:"把 55 km/h 和 26° 同时当目标。需要重新做整车的强度、制动、热、悬挂运动学；不是“B + 大电机”那么简单。",
+    first:"先做载荷/制动/热计算；找有摩托车/卡丁车经验的人做顾问；不要在家里试 55。"
+  },
+  D: {
+    key:"D", name:"D 免焊 / VESC", short:"不焊也能做", color:"d",
+    goal:"35–55 km/h（看电控支路）", power:"D1 轮毂/正弦波；D2 6374+VESC",
+    frame:"4080 铝型材 + 角码 + 头管夹；纵轴 pivot", budget:"¥15,000–30,000",
+    difficulty:"★★★–★★★★", time:"2–4 个月",
+    who:"没有焊机、有航模/电调经验、想走性能支路",
+    summary:"吸收 Google 方案里最好的部分：免焊铝型材、纵轴 pivot + 平行四边形、VESC/6374 独立双驱。适合没有焊机但懂电控的人。",
+    first:"先买 4080/4040 型材、头管夹、角码、螺栓；先做 1:8 模型和运动学检查；先 D1 低电流试。"
+  }
+};
+
+const STEPS = [
+  {
+    id:"s0", title:"安全、工具、测量", subtitle:"先别买零件", time:"2–3 天",
+    goal:"把“能做/不能做/怎么量”搞清楚；做一块 1:1 纸板侧视轮廓。",
+    tasks:[
+      "写下安全边界：只在封闭私有场地使用；不上公共道路；不载人；戴头盔。",
+      "准备：头盔/护目镜/手套、灭火器/防火袋、卡尺、卷尺、角度尺、扭矩扳手（可后买）。",
+      "切一块 1:1 纸板侧视轮廓：前轮 Ø572、后轮 Ø254、轴距 1150、座高约 550。",
+      "坐上去试：腿能伸到脚踏吗？手能自然握把吗？膝盖会顶车把吗？",
+      "把“我要做的路线”写在纸上：A/B/C/D；不要今天买 3500W 套件。"
+    ],
+    checks:[
+      "我知道不能上公共道路",
+      "我准备好了头盔/护目镜/手套",
+      "我有卡尺/卷尺/角度尺",
+      "我清空了工作区，放了灭火器/防火袋",
+      "我切了纸板轮廓并坐上去试了"
+    ],
+    routeNotes:{
+      A:"先找二手四轮滑板；不要先买电机。用纸板确认座高和脚踏位置。",
+      B:"先找焊工/加工店；先做 1:8 和纸板，不要直接下料。",
+      C:"先做载荷/制动/热计算；找专业顾问；不要在家里试 55。",
+      D:"先看 4080 型材/角码/头管夹；不焊也能做；先 D1 低电流。"
+    },
+    knowledge:["safety","measure","paper"],
+    files:[["三角兽复刻手册.pdf","手册第 2 页"],["三角兽配件清单.xlsx","BOM/工具"]]
+  },
+  {
+    id:"s1", title:"1:8 模型", subtitle:"先看比例，再买零件", time:"1 个周末",
+    goal:"打印/组装 1:8 模型，对照原厂图确认比例、坐姿和结构。",
+    tasks:[
+      "打印《三角兽_1比8_展示模型.stl》或分件；PLA/PETG，0.2mm 层，20% 填充。",
+      "对照手册里的原厂 3/4、侧视、后视：前轮是否太大/太小？座是否太靠后？",
+      "把要改的比例记下来：轴距 ±10mm、座高 ±10mm、车把高 ±10mm；一次别改太多。",
+      "这一步不要买电池/电机；只验证“看起来/坐起来”是否对。"
+    ],
+    checks:[
+      "我打印/组装了 1:8 模型",
+      "我对照原厂图检查了比例",
+      "我记录了要改的尺寸",
+      "我没有先买电机/电池"
+    ],
+    routeNotes:{
+      A:"1:8 模型足够；打印后别放大当车架。",
+      B:"重点看后悬挂和座高；后面要交给焊工。",
+      C:"用 Fusion/FreeCAD 做运动学；Maya/Blender 只做外观。",
+      D:"重点看 4080 主梁、头管夹、后桥支架；先确认螺栓布局。"
+    },
+    knowledge:["scale","model","headtube"],
+    files:[["三角兽_1比8_展示模型.stl","1:8 STL"],["三角兽复刻手册.pdf","手册第 6 章"]]
+  },
+  {
+    id:"s2", title:"选路线、量件", subtitle:"先量，再下单", time:"3–7 天",
+    goal:"量好你手头的轮子/前叉/座/电机，填 BOM，确定头管角/轴距/轮距。",
+    tasks:[
+      "量：前轮外径/宽度、后轮外径/宽度、前叉开档/舵管、座高、车把高。",
+      "选路线：A 先骑 / B 接近原版 / C 性能 / D 免焊。",
+      "填 Excel 的 03/04 BOM：先填“必须”，状态别全填“已买”。",
+      "确认：头管角约 68°、拖曳距约 65mm、轴距约 1150mm、后轮距约 640mm。"
+    ],
+    checks:[
+      "我量了前轮/后轮/前叉/座",
+      "我选了路线",
+      "我填了 BOM 的必须件",
+      "我知道头管角/轴距/轮距"
+    ],
+    routeNotes:{
+      A:"量捐赠车后桥轮距、板长、前桥孔；不要硬加长 A 臂。",
+      B:"量轮距/轴距/头管角；想清楚焊接/外协。",
+      C:"26° 需要约 140mm/侧行程；先按 20° 做限位。",
+      D:"量 4080/4040 型材、头管夹、轴距；VESC 双驱独立通道。"
+    },
+    knowledge:["fork","hubmotor","vesc","trail"],
+    files:[["三角兽配件清单.xlsx","BOM/测量记录"],["三角兽复刻手册.pdf","手册第 4、5 章"]]
+  },
+  {
+    id:"s3", title:"滚动底盘", subtitle:"先无动力，能推能转", time:"1–2 个周末",
+    goal:"把前叉/头管/前轮/座椅/脚踏/后桥装好；推车不卡、头管不摇。",
+    tasks:[
+      "路线 A：拆捐赠车的前桥/前轮，保留后桥、电机、ESC、电池、遥控。",
+      "路线 B/C：主梁/头管/后副车架；先点焊/夹具定位，不要满焊。",
+      "路线 D：4080 主梁 + 4040 座椅/脚踏 + 角码/加强板；螺栓先拧紧再复查。",
+      "装前叉/前轮/前油刹/车把/座椅/脚踏；推车测试：轮子不擦、前叉不碰、头管不摇。",
+      "头管是“命门”：双剪切支架/套管/加强板；不要只焊在薄板上。"
+    ],
+    checks:[
+      "前叉/头管/前轮装好",
+      "座椅/脚踏位置能坐上去",
+      "推车不卡、不擦",
+      "头管/前叉不摇",
+      "我会做螺纹胶/防松标记"
+    ],
+    routeNotes:{
+      A:"拆前桥，保留后桥/电机/ESC/遥控；前副车架用钢板/方管。",
+      B:"头管/主梁/后副车架；铝焊找专业；钢焊看熔深/咬边。",
+      C:"焊工/CNC/检验；头管/前叉/轴按 55km/h 校核。",
+      D:"4080 主梁 + 4040 + 角码；头管夹用双夹/多螺栓；先别焊。"
+    },
+    knowledge:["headtube","extrusion","trail"],
+    files:[["三角兽复刻手册.pdf","手册 7.2"],["三角兽尺寸示意_侧视.png","侧视尺寸"]]
+  },
+  {
+    id:"s4", title:"后悬挂：先选机构", subtitle:"这是全车最核心的一步", time:"2–4 个周末",
+    goal:"选双 A 臂还是纵轴 pivot + 平行四边形；做硬点/间隙/限位/回正。",
+    tasks:[
+      "先选机构：A/B 可先用双 A 臂外观；C/D 更推荐纵轴 pivot + 平行四边形。",
+      "画硬点：上/下臂、pivot、避震、转向节；检查全行程/20° 侧倾的间隙。",
+      "关节用鱼眼轴承/滚针/球头；不要用松旷的塑料衬套；不要单侧悬臂。",
+      "避震：100mm 行程、200–250 lb/in 起步；先按 25–30% 下沉量调。",
+      "pivot 必须有回正阻尼/限位带；否则停车会倒向一侧。首台限 20°。"
+    ],
+    checks:[
+      "我选了双 A 臂或 pivot/平行四边形",
+      "球头/鱼眼/轴承不松旷",
+      "全行程/20° 无干涉",
+      "有回正阻尼/限位带",
+      "下沉量/弹簧是实测调过的"
+    ],
+    routeNotes:{
+      A:"先用捐赠车后桥；不要自己焊后悬挂。",
+      B:"双 A 臂或 pivot/平行四边形；先限 20°；不要一次焊死。",
+      C:"按 26° 重新做硬点；pivot/平行四边形更值得优先验证。",
+      D:"优先 pivot/平行四边形；4080 支架 + 鱼眼/轴承；回正阻尼/限位。"
+    },
+    knowledge:["pivot","parallelogram","doubleWishbone","sag","returnDamping","limitStrap"],
+    files:[["三角兽_后悬挂示意.png","双 A 臂"],["三角兽_后悬挂_纵轴平行四边形.png","纵轴 pivot"]]
+  },
+  {
+    id:"s5", title:"电气：先选电控", subtitle:"先选支路，再接线", time:"1–2 个周末",
+    goal:"选轮毂/正弦波 或 6374/VESC；接电池/保险/急停/刹车断电；悬空测试。",
+    tasks:[
+      "选电控支路：D1 轮毂电机 + 正弦波控制器（简单）；D2 6374 + 齿轮箱 + 双 VESC（性能）。",
+      "电池：14S5P 50S / 50.4V / 25Ah / 1260Wh / 80A BMS；买新成品包。",
+      "主回路：电池正极 → 80A 保险 → 急停/空气开关 → 两个控制器；主负 → 两个控制器。",
+      "刹车断电：刹把断电开关串到控制器刹车线；测试“捏刹→电机停”。",
+      "首次上电：轮子离地、手放在急停上、先只接一个控制器/一个电机。",
+      "VESC/6374：14S 满电 58.8V；60V 级 VESC 接近上限，100V 更稳但更贵；双通道可自然差速。"
+    ],
+    checks:[
+      "我选了电控支路（D1 或 D2）",
+      "电池有 80A BMS / 容量测试",
+      "主保险/急停装在电池正极出口",
+      "刹车断电测试通过",
+      "首次上电时轮子离地",
+      "线束/插头/防水/防磨做了"
+    ],
+    routeNotes:{
+      A:"用捐赠车 ESC/电池；加前油刹、80A 保险、刹车断电；先限流。",
+      B:"双正弦波；14S5P；80A BMS；刹车断电；灯/喇叭走 DC-DC。",
+      C:"VESC/6374 或更强；203mm 前刹；双独立通道；检查 BMS 充电电流。",
+      D:"D1 轮毂/正弦波；D2 6374/VESC；14S5P；80A BMS；100V VESC 是余量。"
+    },
+    knowledge:["battery","bms","fuse","brakeCutoff","vesc","gearbox","differential"],
+    files:[["三角兽_接线示意.png","接线框图"],["三角兽配件清单.xlsx","BOM/搜索词"]]
+  },
+  {
+    id:"s6", title:"低速试车", subtitle:"5 → 10 → 20 km/h", time:"1–2 个周末",
+    goal:"封闭场地里，先 5km/h 直线/刹车，再 10–15km/h 绕桩，最后 20km/h 稳定。",
+    tasks:[
+      "场地：封闭、平整、无机动车/行人；你拥有/获准使用。",
+      "5km/h：直线、转弯、刹车；听异响；看电机/控制器温度。",
+      "10–15km/h：绕桩/8 字；轻压弯；检查回正/车把抖/后轮跳。",
+      "20km/h：短距离直线/刹车；检查刹车热/距离；不要急加速。",
+      "每轮 5–10 分钟停车检查：螺栓/轮胎/刹车/电池/控制器温度/线束。"
+    ],
+    checks:[
+      "我在封闭私有场地试车",
+      "5km/h 直线/刹车正常",
+      "10–15km/h 绕桩/压弯可控",
+      "20km/h 稳定/刹车热正常",
+      "我检查了螺栓/温度/线束"
+    ],
+    routeNotes:{
+      A:"先 5km/h；限流；不要上公共道路。",
+      B:"先 20km/h；限 20°；不要拆限位。",
+      C:"不要直接 55；先阶梯测试；专业检查后再提速。",
+      D:"先 D1 低电流；VESC 限流；检查电池/电机/控制器温度。"
+    },
+    knowledge:["publicRoad","brake","safety"],
+    files:[["三角兽复刻手册.pdf","手册 7.6/8"],["三角兽配件清单.xlsx","测试记录"]]
+  },
+  {
+    id:"s7", title:"调校与终检", subtitle:"扭矩/刹车/电池/第二人", time:"1–2 天",
+    goal:"把螺栓/刹车/悬挂/线束/电池全部检查一遍；让第二个人复核。",
+    tasks:[
+      "悬挂：先调下沉量（25–30%），再调回弹，再调压缩；一次只改一项。",
+      "刹车：磨合来令片/碟片；检查刹把行程；不要“一捏到底”。",
+      "胎压：按胎侧标注；前胖胎低一点，后小轮高一点；以抓地/滚阻为准。",
+      "扭矩：M6–M12 按表打扭矩；关键点涂螺纹胶/做防松标记。",
+      "第二人检查：头管/前叉/后悬挂/刹车/线束/电池/轮胎。"
+    ],
+    checks:[
+      "下沉量 25–30% 调过",
+      "刹车/胎压检查过",
+      "关键螺栓扭矩/防松标记",
+      "线束/电池/保险/急停检查过",
+      "第二个人复核过"
+    ],
+    routeNotes:{
+      A:"扭矩/刹车/线束；第二人；不要因为能跑就忽略检查。",
+      B:"下沉量/刹车/胎压；记录每次改动。",
+      C:"专业检查/热测试；不要自己试 55。",
+      D:"VESC 参数/电池/电机温度；螺栓；第二人。"
+    },
+    knowledge:["sag","torque","returnDamping"],
+    files:[["三角兽复刻手册.pdf","手册第 8 章"],["三角兽配件清单.xlsx","测试记录"]]
+  },
+  {
+    id:"s8", title:"升级与复盘", subtitle:"先稳定，再谈性能", time:"持续",
+    goal:"记录测试；决定是否升级到 B/C/D；一次只改一项。",
+    tasks:[
+      "把每次测试的速度/电压/电流/温度/刹车/操控写进 Excel。",
+      "如果 A 稳定：再决定 B（接近原版）或 D（免焊/VESC）。",
+      "不要同时改动力和车架；不要同时换轮胎和悬挂。",
+      "限位先 20°；想 26° 先做运动学/强度/热检查。",
+      "把“能骑”而不是“能跑多快”作为第一阶段目标。"
+    ],
+    checks:[
+      "我记录了测试数据",
+      "我决定下一步升级/不升级",
+      "我没有同时改两项",
+      "我仍然只在封闭私有场地玩"
+    ],
+    routeNotes:{
+      A:"A 成功后再决定 B 或 D；不要把 A 的电控直接拉到 55。",
+      B:"升级前先做强度/制动/热检查；不要只加大电机。",
+      C:"只有专业检查后再提速；不要在家里试。",
+      D:"先 D1 稳定，再 D2 6374/VESC；先限 20°。"
+    },
+    knowledge:["route","limitStrap","differential"],
+    files:[["三角兽复刻手册.pdf","手册第 8 章"],["三角兽配件清单.xlsx","测试记录"]]
+  }
+];
+
+const KNOWLEDGE = [
+  {id:"safety", title:"安全边界", one:"这不是道路交通工具；只在封闭私有场地玩。", analogy:"它像卡丁车/大玩具，不是电动车；你不可能给它上牌。", onThisBike:"品牌自己说“大玩具，不是交通工具”“上不了牌也上不了路”。", check:"先确认场地封闭、无人/车；戴头盔/护具；不上公共道路。"},
+  {id:"measure", title:"测量：先量再买", one:"用卡尺/卷尺量轮径、开档、轴距、座高；不要靠照片猜。", analogy:"像买鞋先量脚，不要看模特穿多大。", onThisBike:"前轮 Ø572、后轮 Ø254、轴距 1150、座高约 550 是概念假设，必须用实物/纸板复核。", check:"把测量值填进 Excel 的 07 表；与 3D 模型对比。"},
+  {id:"paper", title:"1:1 纸板轮廓", one:"按侧视尺寸切纸板，坐上去试；比买零件便宜。", analogy:"装修前先用美纹纸在地上画家具位置。", onThisBike:"能发现座太高、脚踏太远、膝盖顶车把；再改 3D 模型。", check:"前轮/后轮/轴距/座高/脚踏位置都能对上。"},
+  {id:"scale", title:"1:8 比例", one:"模型缩小 8 倍；1:8 打印件只做展示，不能放大当车架。", analogy:"像飞机模型和真飞机，材料/受力完全不同。", onThisBike:"STL 约 176mm（不含尾轮）/211mm（含尾轮）；PLA/PETG 只做摆件。", check:"打印后确认比例；不要把 1:8 模型直接放大。"},
+  {id:"model", title:"概念模型 vs 工程图", one:"我们给你的是外观/比例模型，不是原厂 CAD，也不是结构验证。", analogy:"像概念车渲染图，不是生产线图纸。", onThisBike:"Blender 文件分件；后悬挂更像双 A 臂外观；26° 需要重新做运动学。", check:"只用于看比例/讲结构；承重件用金属并让加工店复核。"},
+  {id:"route", title:"四条路线", one:"A 先骑、B 接近原版、C 性能、D 免焊/VESC；先 A 或 D1。", analogy:"像学车先开教练车，不要直接上赛车。", onThisBike:"A 用二手四轮滑板后桥；D 用 4080 铝型材 + VESC；B/C 需要焊接/加工。", check:"选定一条；不要同时买两条路线的电控。"},
+  {id:"fork", title:"单肩 vs 双肩前叉", one:"“双液压”是两根油压腿，不是“双肩”（双肩=双顶盖 DH 叉）。", analogy:"“双缸发动机”不是“两个车头”。", onThisBike:"原车视频更像单肩 20 寸胖胎叉；双肩 DH 叉是升级，不是原版。", check:"量舵管/开档/行程/刹车座；55km/h 用更强叉。"},
+  {id:"hubmotor", title:"轮毂电机", one:"电机在轮子里；10 寸、48V、1750W、齿轮减速、带碟刹座。", analogy:"像把发动机塞进轮毂里。", onThisBike:"本手册 A/B 路线的默认后轮方案；左右各一个，独立控制器。", check:"同型号同绕组；轴径/开档/相线/霍尔/碟刹座。"},
+  {id:"vesc", title:"VESC / 6374", one:"VESC 是可编程电调；6374 是外置无刷电机；双通道可独立控制。", analogy:"像航模电调升级版：能调电流/回馈/差速。", onThisBike:"D2 支路：2×6374 + 齿轮箱 + 双 VESC；14S 满电 58.8V，60V 级接近上限，100V 是余量。", check:"先一条电调/一个电机悬空测试；刹车断电/限流/温度。"},
+  {id:"headtube", title:"头管是命门", one:"前叉/头管承受前轮制动和路面冲击；不要只焊在薄板上。", analogy:"像门铰链：门再漂亮，铰链松了就倒。", onThisBike:"双剪切支架/套管/加强板；4×M8/M10；焊接要连续/无咬边。", check:"装好后静态加载/低速制动；头管不摇。"},
+  {id:"extrusion", title:"免焊铝型材", one:"4080/4040 型材 + 角码 + 螺栓，像成年人的金属乐高。", analogy:"像搭铝型材工作台，不用焊。", onThisBike:"D 路线主梁 4080，座椅/脚踏 4040；头管夹要双夹/多螺栓。", check:"螺栓防松/扭矩；角码/加强板；不要只靠摩擦。"},
+  {id:"trail", title:"拖曳距", one:"前轮接地点到转向轴延长线的距离；影响直线稳定/转向手感。", analogy:"像购物车轮子的“自动回正”距离。", onThisBike:"20×4.0、68°、45mm 偏移 ≈ 67mm；太小会抖，太大转向重。", check:"换前叉/换胎后重新量；不要只看“看起来”。"},
+  {id:"pivot", title:"纵轴 pivot", one:"主车架与后桥之间的一根沿车身前后方向的转轴；车身可绕它侧倾。", analogy:"像门合页，但方向是前后。", onThisBike:"Google 方案的核心；比“普通双 A 臂”更直接地解释“车身歪、后轮垂直”。", check:"轴承/衬套间隙；回正阻尼；限位；不要自由晃。"},
+  {id:"parallelogram", title:"平行四边形连杆", one:"四根连杆组成可变形四边形；车身歪时，轮端保持近垂直。", analogy:"像可左右推斜的相框；上下边始终保持平行。", onThisBike:"C/D 路线 26° 的更值得验证的机构；需要硬点/干涉检查。", check:"全行程/20° 无卡滞；轮距变化/外倾别超出预期。"},
+  {id:"doubleWishbone", title:"双 A 臂", one:"上下两组叉形控制臂 + 转向节；控制轮端外倾。", analogy:"像汽车独立悬挂的缩小版。", onThisBike:"本手册 3D 模型的外观更像双 A 臂；但 26° 需要更长行程/更仔细的硬点。", check:"球头/鱼眼不松；全行程不干涉；先限 20°。"},
+  {id:"sag", title:"下沉量 sag", one:"骑手坐上后，悬挂被压缩的量；常取行程的 25–30%。", analogy:"像床垫被体重压下去一点。", onThisBike:"你的 140kg（90+50）总重、后轴 65%、30mm sag → 约 200–250 lb/in 起步。", check:"坐上去量；左右对称；满载不触底。"},
+  {id:"returnDamping", title:"回正阻尼", one:"pivot/悬挂的回正弹簧或阻尼器；防停车倒向一侧。", analogy:"像自行车的车把稳定器，不让车把自由乱晃。", onThisBike:"纵轴 pivot 设计尤其需要；否则低速/停车会倒。", check:"低速推车/站立时车身不自由倒；回正不过冲。"},
+  {id:"limitStrap", title:"限位带", one:"限制最大侧倾/行程的带子/块；先限 20°。", analogy:"像安全带，不让行程用满。", onThisBike:"26° 需要约 ±140mm/侧；本概念模型建议先 20°（±110mm）。", check:"20° 时限位带受力；不要拆限位去追 26°。"},
+  {id:"battery", title:"14S5P / Wh", one:"14 串 5 并；50S 5Ah → 50.4V × 25Ah = 1260Wh。", analogy:"像 14 节电池排成一列，5 列并联。", onThisBike:"标称 50.4V、满电 58.8V、25Ah、70 节；P45B 14S5P 是 1134Wh。", check:"看铭牌/串并/BMS/充电器；不要混用 13S/14S。"},
+  {id:"bms", title:"BMS", one:"电池管理系统；过充/过放/过流/温度保护。", analogy:"像电池的保安。", onThisBike:"80A BMS 起步；3500W/50.4V≈69A；线径/镍片/散热也要够。", check:"问持续/峰值电流；容量测试；温度保护。"},
+  {id:"fuse", title:"主保险/急停", one:"电池正极出口的过流保护；短路/失控的最后一道。", analogy:"像家里的空开，不要只用开关。", onThisBike:"80A 保险 + 急停/空气开关；靠近电池正极。", check:"先接保险，再接控制器；急停要能切断主回路。"},
+  {id:"brakeCutoff", title:"刹车断电", one:"捏刹时切断电机输出；安全底线。", analogy:"像跑步机安全夹，松手就停。", onThisBike:"刹把断电开关串到控制器刹车线；没有它不要下地。", check:"静止/低速测试：捏刹→电机停。"},
+  {id:"gearbox", title:"齿轮箱 / 减速比", one:"电机高转速低扭矩；齿轮箱降速增扭。", analogy:"像自行车变速：爬坡用大飞轮。", onThisBike:"55km/h 需要轮速约 1149rpm；5:1 时电机约 5745rpm。", check:"问额定转速/减速比/绕组；不要只看“10 寸 1750W”。"},
+  {id:"differential", title:"差速 / 扭矩矢量", one:"左右轮独立控制时，内外轮可以有转速差。", analogy:"像划船两边桨可以不同频率。", onThisBike:"双 VESC/双控制器独立通道可以；单控制器+硬轴不行。", check:"两个电机/控制器独立；低速绕桩不推头/不跑偏。"},
+  {id:"publicRoad", title:"公共道路", one:"这类车不能上牌/不能上路；只限封闭私有场地。", analogy:"像卡丁车不能开上马路。", onThisBike:"品牌自己说“上不了牌也上不了路”。", check:"场地封闭、获准使用；不要心存侥幸。"},
+  {id:"brake", title:"刹车", one:"前油刹 + 后油刹/电子刹；55km/h 要更大碟。", analogy:"像下坡自行车：刹不住比骑不快更危险。", onThisBike:"原车禧玛诺油刹；前 180mm 起步，55km/h 建议 203mm。", check:"刹车断电；来令片/碟片；热衰；不要只靠 regen。"},
+  {id:"torque", title:"扭矩/防松", one:"关键螺栓按扭矩；螺纹胶/尼龙螺母/防松标记。", analogy:"像飞机螺栓检修线，错位就知道松了。", onThisBike:"M6–M12 参考值；铝螺纹/不锈钢要降扭；刹车/轴按厂家。", check:"扭矩扳手；标记线；每次骑前看一眼。"}
+];
+
+const BOM = [
+  {name:"前轮 20×4.0", spec:"20×4.0 胖胎 + 碟刹前花鼓/轮圈", qty:"1", low:350, high:600, pri:"必须", routes:"A/B/C/D", note:"外径约 572mm；前叉开档 135mm"},
+  {name:"前叉 20 寸胖胎", spec:"20 寸胖胎避震叉；135mm 开档；1-1/8 直管", qty:"1", low:600, high:1200, pri:"必须", routes:"A/B/C/D", note:"原车像单肩；双肩 DH 是升级，不是原版"},
+  {name:"前油刹", spec:"Shimano 类油刹；180mm 起步 / 203mm 更高速度", qty:"1", low:250, high:450, pri:"必须", routes:"A/B/C/D", note:"前轮主要制动力；55km/h 建议 203mm"},
+  {name:"后刹车 / 电子刹", spec:"2 套 160mm 碟刹或后轮电子刹", qty:"2", low:250, high:450, pri:"建议", routes:"A/B/C/D", note:"至少一个机械后刹；regen 不能当唯一刹车"},
+  {name:"后轮毂电机 10 寸", spec:"10 寸 48V 1750W 齿轮减速；带碟刹座", qty:"2", low:600, high:1000, pri:"必须", routes:"A/B/C", note:"A/B 默认；同型号同绕组"},
+  {name:"6374 电机 ×2", spec:"6374 无刷电机；适合 14S 的 KV", qty:"2", low:400, high:800, pri:"建议", routes:"C/D", note:"D2 性能支路；需要齿轮箱/传动"},
+  {name:"齿轮箱 / 减速", spec:"2 套金属齿轮箱；或 Propel 后桥齿轮总成", qty:"1 套", low:600, high:3000, pri:"建议", routes:"C/D", note:"取决于 6374 方案；确认减速比/输出轴"},
+  {name:"双 VESC", spec:"双通道；60V 或 100V；支持电流控制/回馈", qty:"1 套", low:1200, high:2500, pri:"建议", routes:"C/D", note:"14S 满电 58.8V；100V 是余量，不是必须"},
+  {name:"双正弦波控制器", spec:"48V 40A 正弦波；带刹车断电/霍尔", qty:"2", low:250, high:450, pri:"必须", routes:"A/B/D", note:"D1 简化支路；A/B 默认"},
+  {name:"电池 14S5P 50S", spec:"50.4V 25Ah 1260Wh；80A BMS", qty:"1", low:2200, high:3500, pri:"必须", routes:"A/B/C/D", note:"买新成品包；容量/BMS 测试"},
+  {name:"80A BMS", spec:"持续 80A；过充/过放/过流/温度", qty:"1", low:150, high:400, pri:"必须", routes:"A/B/C/D", note:"3500W/50.4V≈69A；线径/散热也要够"},
+  {name:"主保险 / 急停", spec:"80A 保险 + 急停/空气开关", qty:"1", low:100, high:250, pri:"必须", routes:"A/B/C/D", note:"装在电池正极出口，靠近电池"},
+  {name:"刹车断电 / 油门", spec:"拇指油门 + 刹把断电", qty:"1 套", low:100, high:200, pri:"必须", routes:"A/B/C/D", note:"没有它不要下地"},
+  {name:"仪表 / NFC", spec:"全彩液晶 / NFC / 或 VESC UART 屏", qty:"1", low:250, high:600, pri:"建议", routes:"A/B/C/D", note:"VESC 可选 DAVEGA X；NFC 用继电器"},
+  {name:"4080 / 4040 铝型材", spec:"4080 主梁 + 4040 座椅/脚踏 + 角码/加强板", qty:"1 套", low:400, high:1200, pri:"建议", routes:"D", note:"免焊路线主梁；螺栓防松"},
+  {name:"头管夹 / 头管", spec:"1-1/8 头管；双夹/多螺栓；4×M8/M10", qty:"1", low:200, high:700, pri:"必须", routes:"B/C/D", note:"高风险受力点；不要单夹"},
+  {name:"焊工 / CNC", spec:"车架焊接、头管、支架、轴夹具", qty:"1 项", low:1000, high:3000, pri:"建议", routes:"B/C", note:"要求焊缝/尺寸检验"},
+  {name:"双 A 臂 / 球头 / 鱼眼", spec:"A 臂 4 根；球头/鱼眼/衬套", qty:"1 套", low:800, high:1800, pri:"建议", routes:"B/C", note:"双 A 臂关键件；别用廉价铸件"},
+  {name:"纵轴 pivot / 回正阻尼", spec:"pivot 轴承/衬套；回正弹簧/阻尼；限位带", qty:"1 套", low:300, high:800, pri:"建议", routes:"C/D", note:"26° 关键；pivot 不能自由晃"},
+  {name:"座椅 / 脚踏", spec:"ATV 座椅 + 2 脚踏；座高 520–560mm", qty:"1 套", low:300, high:800, pri:"必须", routes:"A/B/C/D", note:"先保证坐姿；再谈外观"},
+  {name:"防翻尾轮", spec:"2 个小轮 + 支架；可调高度", qty:"1 套", low:100, high:300, pri:"可选", routes:"A/B/C/D", note:"先装限位；不建议一上来翘头"},
+  {name:"工具 / 头盔 / 灭火器", spec:"扭矩扳手、卡尺、万用表；头盔/护具；防火袋", qty:"1 套", low:500, high:1500, pri:"安全", routes:"A/B/C/D", note:"不要省；部分可能已有"},
+  {name:"3D 打印 / 模型", spec:"1:8 展示模型；PLA/PETG", qty:"1 套", low:100, high:300, pri:"可选", routes:"A/B/C/D", note:"仅展示；不能放大当车架"},
+  {name:"203mm 前碟", spec:"203mm 碟片 + 转换座", qty:"1", low:150, high:350, pri:"建议", routes:"B/C/D", note:"55km/h 更稳；确认前叉/夹器安装"},
+  {name:"VESC 显示屏", spec:"DAVEGA X 或 UART 小屏", qty:"1", low:300, high:700, pri:"可选", routes:"D", note:"D2 可选；NFC 可另加"},
+  {name:"6374 传动", spec:"半轴/皮带/链条/齿轮箱输出", qty:"1 套", low:300, high:1200, pri:"建议", routes:"D", note:"先画传动布局，再买件"}
+];
+
+const SAFETY = [
+  {t:"不在公共道路骑行", d:"封闭私有场地；不进机动车道/非机动车道/人行道。"},
+  {t:"戴头盔/护具", d:"全盔或至少 3C/DOT；护膝/护肘/手套。"},
+  {t:"电池只买新成品包", d:"14S5P 50S / 80A BMS / 容量测试；不要二手不明电池。"},
+  {t:"不要自己点焊锂电池", d:"除非受过训练；点焊不良/绝缘不足是火源。"},
+  {t:"主保险/急停", d:"装在电池正极出口；先接保险，再接控制器。"},
+  {t:"刹车断电", d:"捏刹→电机停；没有它不要下地。"},
+  {t:"限位先 20°", d:"不要因为品牌写 26° 就拆限位；先验证。"},
+  {t:"不要自制折叠头管跑高速", d:"用 4×M8 + 安全销；要快拆找专业设计。"}
+];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const STORAGE_KEY = "tri3-coach-v1";
+let state = loadState();
+
+function loadState(){
+  const base = {route:"A", step:0, checks:{}, safety:[], rider:{height:187, weight:90, inseam:"", style:"low"}};
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return base;
+    const s = JSON.parse(raw);
+    return Object.assign(base, s || {});
+  }catch(e){ return base; }
+}
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+}
+function $id(id){ return document.getElementById(id); }
+function val(id){ return $id(id) ? $id(id).value : ""; }
+function clampStep(i){ return Math.max(0, Math.min(STEPS.length-1, i)); }
+function stepDone(s){ return s.checks.every((_,i)=>!!state.checks[s.id+"-"+i]); }
+function completedChecks(){
+  let n=0;
+  STEPS.forEach(s=>s.checks.forEach((_,i)=>{ if(state.checks[s.id+"-"+i]) n++; }));
+  return n;
+}
+function totalChecks(){ return STEPS.reduce((n,s)=>n+s.checks.length,0); }
+function showToast(msg){
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = msg;
+  document.body.appendChild(t);
+  requestAnimationFrame(()=>t.classList.add("show"));
+  setTimeout(()=>{ t.classList.remove("show"); setTimeout(()=>t.remove(),300); }, 1800);
+}
+
+/* ============================================================
+   NAV / PROGRESS / HOME
+   ============================================================ */
+function showTab(name){
+  document.querySelectorAll(".tab").forEach(el=>el.classList.remove("active"));
+  const tab = $id("tab-"+name);
+  if(tab) tab.classList.add("active");
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active", b.dataset.tab===name));
+  if(name==="steps") renderSteps();
+  if(name==="rider") calcRider();
+  if(name==="knowledge") renderKnowledge();
+  if(name==="bom") renderBom();
+  if(name==="safety") renderSafety();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function renderProgress(){
+  const done = completedChecks(), total = totalChecks();
+  const pct = total ? Math.round(done/total*100) : 0;
+  $id("progressNum").textContent = pct + "%";
+  $id("progressBar").style.width = pct + "%";
+}
+
+function renderHome(){
+  const r = ROUTES[state.route] || ROUTES.A;
+  $id("currentRouteName").textContent = r.name + " · " + r.short;
+  $id("currentRouteText").textContent = r.summary;
+  const s = STEPS[clampStep(state.step)];
+  $id("todayTitle").textContent = s.title;
+  $id("todayText").textContent = s.goal;
+}
+
+function renderBanner(){
+  const r = ROUTES[state.route] || ROUTES.A;
+  $id("stepRouteBanner").innerHTML = `
+    <div><b>当前路线：${r.name}</b><div class="small">${r.goal} · ${r.power} · ${r.frame}</div></div>
+    <button class="btn small light" onclick="showTab('routes')">改路线</button>`;
+}
+
+/* ============================================================
+   ROUTES
+   ============================================================ */
+function routeCard(r){
+  const selected = state.route === r.key;
+  return `<div class="card route-card ${r.color}">
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+      <div><span class="badge route">路线 ${r.key}</span>${selected?' <span class="badge done">当前</span>':''}</div>
+      <span class="badge ${r.key==="C"?"must":r.key==="D"?"rec":"safe"}">${r.difficulty}</span>
+    </div>
+    <h3>${r.name} <span class="small muted">${r.short}</span></h3>
+    <p class="small muted">${r.summary}</p>
+    <div class="meta"><span class="badge">${r.goal}</span><span class="badge">${r.time}</span><span class="badge">${r.budget}</span></div>
+    <ul class="small">
+      <li><b>动力/电池</b>：${r.power}</li>
+      <li><b>车架/后桥</b>：${r.frame}</li>
+      <li><b>适合</b>：${r.who}</li>
+    </ul>
+    <p class="small"><b>第一步</b>：${r.first}</p>
+    <button class="btn small ${selected?'':'light'}" onclick="selectRoute('${r.key}')">${selected?'当前路线':'选这条'}</button>
+  </div>`;
+}
+function renderRoutes(){
+  $id("routeCards").innerHTML = Object.values(ROUTES).map(routeCard).join("");
+}
+function selectRoute(key){
+  if(!ROUTES[key]) return;
+  state.route = key; saveState();
+  renderAll();
+  showToast("已选 " + ROUTES[key].name);
+}
+function recommendRoute(){
+  const weld = val("qWeld"), rc = val("qRc"), budget = val("qBudget"), goal = val("qGoal");
+  let r = "A", why = [];
+  if(goal === "noweld"){
+    r = "D"; why.push("你明确不想焊；D 用 4080 铝型材 + 角码 + 螺栓。");
+  } else if(goal === "performance"){
+    if(weld === "yes"){ r = "C"; why.push("你有焊接/加工资源，目标是 55km/h / 26°；C 是性能复刻。"); }
+    else if(rc === "yes"){ r = "D"; why.push("你不想焊、但有航模电控经验；D2 的 6374/VESC 支路更适合。"); }
+    else { r = "A"; why.push("目标高，但缺少焊接和电控经验；先用 A 学会，再升级。"); }
+  } else if(goal === "close"){
+    if(weld === "yes" || weld === "outsource"){ r = "B"; why.push("你要接近原版的坐姿/外观，且能焊/外协；B 更合适。"); }
+    else { r = "D"; why.push("你想接近原版但不能焊；D 的铝型材骨架更现实。"); }
+  } else {
+    r = "A"; why.push("先骑起来；A 用二手四轮滑板后桥，最快。");
+  }
+  if(budget === "low" && (r === "B" || r === "C")){ r = "A"; why.push("预算偏低；先用 A 的二手件。"); }
+  if(rc === "no" && r === "D"){ why.push("D 的 VESC/6374 支路需要电控经验；如果没经验，先走 D1 轮毂/正弦波。"); }
+  selectRoute(r);
+  const route = ROUTES[r];
+  $id("recommendResult").innerHTML = `<div class="callout info">
+    <b>建议：${route.name}（${route.short}）</b>
+    <ul class="small">${why.map(w=>`<li>${w}</li>`).join("")}</ul>
+    <p class="small">先做：${route.first}</p>
+    <button class="btn small" onclick="showTab('steps')">按这条路看步骤</button>
+  </div>`;
+}
+function clearRecommendation(){ $id("recommendResult").innerHTML = ""; }
+
+/* ============================================================
+   STEPS
+   ============================================================ */
+function renderSteps(){
+  renderBanner();
+  renderStepList();
+  renderStepDetail();
+}
+function renderStepList(){
+  $id("stepList").innerHTML = STEPS.map((s,i)=>{
+    const cur = i === clampStep(state.step);
+    const done = stepDone(s);
+    return `<div class="step-card ${cur?"current":""} ${done?"done":""}" onclick="openStep(${i})">
+      <div class="num">${done?"✓":i}</div>
+      <div><div class="meta">第 ${i} 步 · ${s.time}</div><div class="title">${s.title}</div>
+      <div class="meta">${s.subtitle}</div></div>
+    </div>`;
+  }).join("");
+}
+function renderStepDetail(){
+  const i = clampStep(state.step);
+  const s = STEPS[i];
+  const r = ROUTES[state.route] || ROUTES.A;
+  const note = s.routeNotes[state.route] || s.routeNotes.A || "";
+  const done = stepDone(s);
+  const checks = s.checks.map((c,k)=>{
+    const key = s.id+"-"+k;
+    const checked = !!state.checks[key];
+    return `<label class="checkline ${checked?"done":""}">
+      <input type="checkbox" ${checked?"checked":""} onchange="toggleCheck('${s.id}',${k},this.checked)">
+      <span>${c}</span>
+    </label>`;
+  }).join("");
+  const knowledge = (s.knowledge||[]).map(id=>{
+    const k = KNOWLEDGE.find(x=>x.id===id);
+    return k ? `<button class="btn small light" onclick="openKnowledge('${id}')">我不懂：${k.title}</button>` : "";
+  }).join("");
+  const files = (s.files||[]).map(f=>`<a class="link-pill" href="${f[0]}" target="_blank">${f[1]}</a>`).join("");
+  $id("stepDetail").innerHTML = `
+    <div class="top">
+      <div><div class="kicker">第 ${i} 步 · ${s.time}</div><h2>${s.title}</h2><p class="muted">${s.subtitle}</p></div>
+      <span class="badge ${done?"done":"rec"}">${done?"已完成":"进行中"}</span>
+    </div>
+    <div class="goal"><b>目标</b>：${s.goal}</div>
+    <div class="route-note"><b>路线 ${r.key} 提示</b>：${note}</div>
+    <h3>要做的事</h3>
+    <div class="tasks">${s.tasks.map(t=>`<div class="task"><span class="dot"></span><span>${t}</span></div>`).join("")}</div>
+    <h3>验收标准</h3>
+    ${checks}
+    <div class="step-links">${knowledge}</div>
+    <div class="step-links">${files}</div>
+    <div class="hero-actions">
+      <button class="btn light" onclick="prevStep()" ${i===0?"disabled":""}>上一步</button>
+      <button class="btn" onclick="nextStep()" ${i===STEPS.length-1?"disabled":""}>下一步</button>
+      <button class="btn primary" onclick="completeStep()">${done?"已完成，下一步":"完成这一步"}</button>
+    </div>`;
+  $id("stepDetail").querySelectorAll("input[type=checkbox]").forEach(()=>{});
+  renderProgress();
+}
+function openStep(i){
+  state.step = clampStep(i); saveState(); renderSteps();
+  setTimeout(()=>{ $id("stepDetail").scrollIntoView({behavior:"smooth", block:"start"}); },80);
+}
+function toggleCheck(sid, idx, checked){
+  state.checks[sid+"-"+idx] = checked; saveState();
+  renderProgress(); renderStepList(); renderStepDetail(); renderHome();
+}
+function prevStep(){ state.step = clampStep(state.step-1); saveState(); renderSteps(); }
+function nextStep(){ state.step = clampStep(state.step+1); saveState(); renderSteps(); }
+function completeStep(){
+  const s = STEPS[clampStep(state.step)];
+  s.checks.forEach((_,i)=>{ state.checks[s.id+"-"+i]=true; });
+  if(state.step < STEPS.length-1) state.step++;
+  saveState(); renderAll();
+  showToast("这一步已标记完成");
+}
+
+/* ============================================================
+   KNOWLEDGE
+   ============================================================ */
+function renderKnowledge(){
+  const q = (val("kSearch")||"").trim().toLowerCase();
+  const list = KNOWLEDGE.filter(k=>!q || (k.title+" "+k.one+" "+k.analogy).toLowerCase().includes(q));
+  $id("knowledgeGrid").innerHTML = list.length ? list.map(k=>`<div class="kcard" onclick="openKnowledge('${k.id}')">
+    <h3>${k.title}</h3><div class="one">${k.one}</div>
+    <div class="tagline">点击看人话解释 →</div>
+  </div>`).join("") : `<div class="card"><p class="muted">没有找到。换个词试试。</p></div>`;
+}
+function openKnowledge(id){
+  const k = KNOWLEDGE.find(x=>x.id===id);
+  if(!k) return;
+  $id("modalContent").innerHTML = `
+    <div class="kicker">知识卡</div>
+    <h2>${k.title}</h2>
+    <div class="block"><div class="label">一句话</div><p>${k.one}</p></div>
+    <div class="block"><div class="label">类比</div><p>${k.analogy}</p></div>
+    <div class="block"><div class="label">在这台车上</div><p>${k.onThisBike}</p></div>
+    <div class="block"><div class="label">怎么检查</div><p>${k.check}</p></div>`;
+  $id("modal").classList.remove("hidden");
+}
+function openImage(src, caption){
+  $id("modalContent").innerHTML = `<div class="kicker">模型 / 图纸</div><img src="${src}" style="width:100%;border-radius:14px;display:block" alt="${caption}"><p class="small muted" style="margin-top:10px">${caption}</p>`;
+  $id("modal").classList.remove("hidden");
+}
+function closeModal(){
+  $id("modal").classList.add("hidden");
+  $id("modalContent").innerHTML = "";
+}
+
+/* ============================================================
+   BOM
+   ============================================================ */
+function priClass(p){ return p==="必须" ? "must" : p==="建议"||p==="安全" ? "rec" : "opt"; }
+function renderBom(){
+  const q = (val("bomSearch")||"").trim().toLowerCase();
+  const route = val("bomRoute") || "all";
+  const list = BOM.filter(b=>{
+    const routeOk = route==="all" || b.routes.split("/").includes(route);
+    const qOk = !q || (b.name+" "+b.spec+" "+b.note).toLowerCase().includes(q);
+    return routeOk && qOk;
+  });
+  $id("bomTable").innerHTML = `<table>
+    <thead><tr><th>配件</th><th>规格 / 关键词</th><th>数量</th><th>参考价</th><th>优先级</th><th>路线</th><th>备注</th></tr></thead>
+    <tbody>${list.map(b=>`<tr>
+      <td><b>${b.name}</b></td><td>${b.spec}</td><td>${b.qty}</td>
+      <td class="price">¥${b.low}–${b.high}</td>
+      <td><span class="badge ${priClass(b.pri)}">${b.pri}</span></td>
+      <td>${b.routes.split("/").map(r=>`<span class="badge route">${r}</span>`).join(" ")}</td>
+      <td>${b.note}</td>
+    </tr>`).join("")}</tbody></table>
+    <div class="small muted" style="padding:10px 12px">共 ${list.length} 项。完整清单见 Excel。</div>`;
+}
+
+/* ============================================================
+   SAFETY
+   ============================================================ */
+function renderSafety(){
+  $id("safetyList").innerHTML = SAFETY.map((s,i)=>`<label class="safety-item">
+    <input type="checkbox" ${state.safety[i]?"checked":""} onchange="toggleSafety(${i},this.checked)">
+    <span><b>${s.t}</b><br><span class="small muted">${s.d}</span></span>
+  </label>`).join("");
+}
+function toggleSafety(i, checked){
+  state.safety[i] = checked; saveState();
+  if(state.safety.filter(Boolean).length === SAFETY.length){ showToast("安全确认完成；仍只在封闭场地"); }
+}
+
+/* ============================================================
+   CALCULATORS
+   ============================================================ */
+function num(id){
+  const v = parseFloat(val(id));
+  if(!isFinite(v)){ return null; }
+  return v;
+}
+function calcBattery(){
+  const s=num("batS"), p=num("batP"), ah=num("batAh"), v=num("batV"), el=$id("batResult");
+  if([s,p,ah,v].some(x=>x===null||x<=0)){ el.innerHTML="请输入有效数字。"; return; }
+  const nominal=s*v, packAh=p*ah, wh=nominal*packAh, maxV=s*4.2, cells=s*p;
+  el.innerHTML = `<b>${wh.toFixed(0)} Wh</b> · 标称 ${nominal.toFixed(1)}V · ${packAh.toFixed(1)}Ah · 满电 ${maxV.toFixed(1)}V · ${cells} 节<br><span class="small">14S5P 50S = 1260Wh；14S4P 50S = 1008Wh；P45B 14S5P = 1134Wh。</span>`;
+}
+function calcSpeed(){
+  const d=num("speedD"), rpm=num("speedRpm"), gear=num("speedGear"), el=$id("speedResult");
+  if([d,rpm,gear].some(x=>x===null||x<=0)){ el.innerHTML="请输入有效数字。"; return; }
+  const wheelRpm = rpm/gear;
+  const speed = Math.PI*d/1000 * wheelRpm * 60 / 1000;
+  const need55 = (55/60*1000) / (Math.PI*d/1000);
+  el.innerHTML = `<b>${speed.toFixed(1)} km/h</b> · 轮速 ${wheelRpm.toFixed(0)} rpm<br><span class="small">55km/h 需要轮速约 ${need55.toFixed(0)} rpm；当前 ${wheelRpm.toFixed(0)} rpm。</span>`;
+}
+function calcLean(){
+  const track=num("leanTrack"), deg=num("leanAngle"), el=$id("leanResult");
+  if([track,deg].some(x=>x===null||x<=0)){ el.innerHTML="请输入有效数字。"; return; }
+  const h = track*Math.sin(deg*Math.PI/180);
+  const per = h/2;
+  el.innerHTML = `<b>每侧约 ${per.toFixed(0)} mm</b> · 左右高度差 ${h.toFixed(0)} mm<br><span class="small">20° 约 ${(track*Math.sin(20*Math.PI/180)/2).toFixed(0)} mm/侧；26° 约 ${(track*Math.sin(26*Math.PI/180)/2).toFixed(0)} mm/侧。</span>`;
+}
+function calcTrail(){
+  const R=num("trailR"), a=num("trailA"), off=num("trailO"), el=$id("trailResult");
+  if([R,a,off].some(x=>x===null)){ el.innerHTML="请输入有效数字。"; return; }
+  const rad=a*Math.PI/180;
+  const trail=(R*Math.cos(rad)-off)/Math.sin(rad);
+  const verdict = trail<50 ? "偏小，可能发飘/抖" : trail>90 ? "偏大，转向可能重" : "在常见范围";
+  el.innerHTML = `<b>${trail.toFixed(0)} mm</b> · ${verdict}<br><span class="small">R=${R}mm，头管角 ${a}°，偏移 ${off}mm。换前叉/换胎后要重新算。</span>`;
+}
+function calcSpring(){
+  const w=num("springW"), bias=num("springBias"), sag=num("springSag"), mr=num("springMR"), el=$id("springResult");
+  if([w,bias,sag,mr].some(x=>x===null||x<=0)){ el.innerHTML="请输入有效数字。"; return; }
+  const rear=w*bias/100, per=rear/2, wheelRate=per*9.81/sag, springRate=wheelRate/(mr*mr), lbIn=springRate*5.710147;
+  el.innerHTML = `<b>弹簧约 ${springRate.toFixed(0)} N/mm（${lbIn.toFixed(0)} lb/in）</b><br><span class="small">后轴 ${rear.toFixed(1)}kg；每轮 ${per.toFixed(1)}kg；轮端 ${wheelRate.toFixed(1)} N/mm。起点值，必须实测。</span>`;
+}
+function calcCurrent(){
+  const p=num("curP"), v=num("curV"), el=$id("curResult");
+  if([p,v].some(x=>x===null||x<=0)){ el.innerHTML="请输入有效数字。"; return; }
+  const a=p/v;
+  const gauge = a>60 ? "8AWG 或更粗" : a>40 ? "10AWG" : a>20 ? "12AWG" : a>10 ? "14AWG" : "16–18AWG";
+  el.innerHTML = `<b>${a.toFixed(1)} A</b> · 建议主线 ${gauge}<br><span class="small">3500W/50.4V≈69A；80A BMS/保险是合理起点。按厂家/散热/短时峰值复核。</span>`;
+}
+
+/* ============================================================
+   RIDER PROFILE
+   ============================================================ */
+function calcRider(){
+  const h = num("rHeight"), w = num("rWeight");
+  if([h,w].some(x=>x===null||x<=0)){ $id("riderResult").innerHTML="请输入有效的身高/体重。"; return; }
+  const style = val("rStyle") || "low";
+  let inseam = parseFloat(val("rInseam"));
+  if(!isFinite(inseam) || inseam<=0) inseam = h*0.45;
+  let seatMin, seatMax, barMin, barMax;
+  if(style==="low"){ seatMin=h*3.1; seatMax=h*3.4; barMin=h*5.9; barMax=h*6.3; }
+  else if(style==="mid"){ seatMin=h*3.3; seatMax=h*3.6; barMin=h*6.1; barMax=h*6.6; }
+  else { seatMin=h*3.5; seatMax=h*3.8; barMin=h*6.3; barMax=h*6.8; }
+  seatMin = Math.max(seatMin, inseam*6.8); seatMax = Math.max(seatMax, inseam*7.5);
+  const legMin = Math.max(h*3.9, inseam*8.8);
+  const legMax = Math.max(h*4.3, inseam*9.5);
+  const r10 = x => Math.round(x/10)*10;
+  const wb = h>=185 ? [1200,1300] : h>=175 ? [1150,1250] : [1100,1200];
+  const seatWidth = w>=85 ? [460,500] : [430,470];
+  const total = w + 50;
+  const rear = total*0.65, per = rear/2;
+  const wheelRate = per*9.81/30;
+  const springRate = wheelRate/(0.65*0.65);
+  const lbIn = springRate*5.710147;
+  const factor = total/125;
+  const range25 = 60/factor, range55 = 20/factor;
+  const brake = w>=85 ? "203mm 前碟 + 后机械刹/电子刹" : "180mm 前碟 + 后机械刹/电子刹";
+  const ke = 0.5*total*Math.pow(55/3.6,2)/1000;
+  const warnings = [];
+  warnings.push(`原车座高约 550mm；本建议 ${r10(seatMin)}–${r10(seatMax)}mm。抬高座会抬高重心，压弯要重新试。`);
+  warnings.push(`原车座-脚踏约 570mm；本建议 ${r10(legMin)}–${r10(legMax)}mm。${h}cm 可能需要前移脚踏/加长轴距，而不是只抬座。`);
+  warnings.push(`总重约 ${Math.round(total)}kg（${w}kg 人 + 约50kg 车）；后轴约 ${rear.toFixed(0)}kg，每轮约 ${per.toFixed(1)}kg；弹簧约 ${lbIn.toFixed(0)} lb/in 起步。`);
+  warnings.push(`55km/h 制动：${brake}；${w}kg 不建议只靠 regen。`);
+  warnings.push(`轴距建议 ${wb[0]}–${wb[1]}mm；变长会改变压弯/转向手感，必须重新试。`);
+  warnings.push(`首台限位先 20°；26° 需要重新做运动学/强度。`);
+  state.rider = {height:h, weight:w, inseam:val("rInseam")||"", style:style}; saveState();
+  $id("riderResult").innerHTML = `<div class="callout info">
+    <b>按 ${h}cm / ${w}kg：总重约 ${Math.round(total)}kg</b>
+    <div class="small">以下都是估算范围；最后用纸板/1:8 模型/实车确认。</div>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>项目</th><th>建议</th><th>为什么</th></tr></thead>
+    <tbody>
+      <tr><td>座高</td><td><b>${r10(seatMin)}–${r10(seatMax)} mm</b></td><td>原车 550mm 对 ${h}cm 可能偏紧；先试，别只靠抬高座</td></tr>
+      <tr><td>车把高</td><td><b>${r10(barMin)}–${r10(barMax)} mm</b></td><td>避免手肘太弯/够把；前叉压缩后还要复查</td></tr>
+      <tr><td>座-脚踏</td><td><b>${r10(legMin)}–${r10(legMax)} mm</b></td><td>原概念约 570mm；${h}cm 可能太蜷；优先前移脚踏</td></tr>
+      <tr><td>轴距</td><td><b>${wb[0]}–${wb[1]} mm</b></td><td>给腿留空间；变长会改变压弯手感</td></tr>
+      <tr><td>座宽</td><td><b>${seatWidth[0]}–${seatWidth[1]} mm</b></td><td>${w}kg 骑手；原 450mm 偏窄</td></tr>
+      <tr><td>总重/后轴</td><td><b>${Math.round(total)} kg / ${rear.toFixed(0)} kg</b></td><td>人 + 车；后轴按 65% 估</td></tr>
+      <tr><td>弹簧</td><td><b>约 ${lbIn.toFixed(0)} lb/in</b></td><td>30mm sag、运动比 0.65 的起点；必须实测</td></tr>
+      <tr><td>制动</td><td><b>${brake}</b></td><td>${Math.round(total)}kg/55km/h 动能约 ${ke.toFixed(1)}kJ；不能只靠 regen</td></tr>
+      <tr><td>续航估算</td><td><b>约 ${range25.toFixed(0)}km@25 / ${range55.toFixed(0)}km@55</b></td><td>按 75kg 基准折算；实际看路况/风/胎压</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><b>要改的地方</b><ul class="small">${warnings.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+  <div class="hero-actions"><button class="btn small" onclick="useRiderForSpring()">把总重 ${Math.round(total)}kg 填进弹簧计算器</button></div>`;
+}
+function useRiderForSpring(){
+  const w = num("rWeight");
+  if(w===null||w<=0){ showToast("请先在骑手页填体重"); return; }
+  const total = w + 50;
+  $id("springW").value = total;
+  showTab("calculators");
+  calcSpring();
+  showToast("已按 " + total + "kg 填入弹簧计算器");
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function renderAll(){
+  if(!ROUTES[state.route]) state.route="A";
+  state.step = clampStep(Number(state.step)||0);
+  if(!state.checks || typeof state.checks !== "object") state.checks={};
+  if(!Array.isArray(state.safety)) state.safety=[];
+  if(!state.rider || typeof state.rider !== "object") state.rider={height:187, weight:90, inseam:"", style:"low"};
+  renderProgress();
+  renderHome();
+  renderRoutes();
+  renderSteps();
+  renderKnowledge();
+  renderBom();
+  renderSafety();
+}
+function resetProgress(){
+  if(!window.confirm("确定重置所有步骤、勾选和安全确认？")) return;
+  state = {route:"A", step:0, checks:{}, safety:[]};
+  saveState();
+  renderAll();
+  showTab("home");
+  showToast("已重置；从第 0 步开始");
+}
+function init(){
+  renderAll();
+  if(state.rider){
+    $id("rHeight").value = state.rider.height || 187;
+    $id("rWeight").value = state.rider.weight || 90;
+    $id("rInseam").value = state.rider.inseam || "";
+    $id("rStyle").value = state.rider.style || "low";
+  }
+  calcRider();
+  calcBattery(); calcSpeed(); calcLean(); calcTrail(); calcSpring(); calcCurrent();
+  showTab("home");
+}
+window.addEventListener("error", function(e){ window.__lastError = e.message; });
+init();
+</script>
+</body>
+</html>
